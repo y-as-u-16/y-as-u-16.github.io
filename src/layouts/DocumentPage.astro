@@ -1,0 +1,43 @@
+---
+import { Font } from 'astro:assets'
+import { site } from '../data/content'
+import { documentLabels } from '../data/documents'
+import '../styles/document.css'
+
+interface Props {
+  title: string
+  description: string
+}
+const { title, description } = Astro.props
+const canonical = new URL(Astro.url.pathname, Astro.site)
+const pageTitle = `${title} | ${site.handle}`
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffc91f" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/og.png', Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <Font cssVariable="--font-document" preload />
+  </head>
+  <body>
+    <header>
+      <a href="/" aria-label={`${site.handle} ${documentLabels.home}`}>{site.handle}</a>
+      <nav><a href="/support/">{documentLabels.support}</a></nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>

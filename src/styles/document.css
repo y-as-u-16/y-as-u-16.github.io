@@ -1,0 +1,27 @@
+@import './tokens.css';
+
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-document); font-size: 16px; line-height: 1.9; }
+a { color: inherit; text-underline-offset: 0.2em; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+
+header { display: flex; justify-content: space-between; padding: 16px var(--gutter); background: var(--sun); font-size: 15px; font-weight: 700; }
+header a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+
+main { max-width: 44em; margin: 0 auto; padding: clamp(40px, 8vw, 88px) var(--gutter) 96px; overflow-wrap: anywhere; }
+h1 { font-size: clamp(28px, 5vw, 42px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; }
+h1, h2, p, li { text-wrap: pretty; word-break: auto-phrase; }
+h2 { font-size: 21px; font-weight: 700; line-height: 1.5; }
+.app-name { display: block; }
+.date { margin-top: 12px; font-size: 14px; }
+.lead { margin-top: 24px; }
+section { margin-top: 48px; }
+section > * + * { margin-top: 14px; }
+ul { padding-left: 1.3em; }
+li + li { margin-top: 4px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
+.cta { display: inline-flex; align-items: center; min-height: 58px; padding: 0 32px; border-radius: 99px; background: var(--ink); color: var(--paper); font-size: 17px; font-weight: 700; text-decoration: none; }
+.cta.sub { background: none; box-shadow: inset 0 0 0 2px currentColor; color: inherit; }
+.cta:focus-visible { outline-color: var(--ink); }

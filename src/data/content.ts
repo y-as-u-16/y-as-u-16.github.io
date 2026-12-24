@@ -1,3 +1,5 @@
+import { glyphsOf } from './glyphs'
+
 export type SceneId = 'basematch' | 'cookory' | 'subslife' | 'liftra' | 'map' | 'photo'
 
 export interface AppEntry {
@@ -104,15 +106,5 @@ export const contact = {
   lead: 'アプリの感想も、お仕事の相談も。',
 } as const
 
-const collectText = (value: unknown): string => {
-  if (typeof value === 'string') return value
-  if (value && typeof value === 'object') return Object.values(value).map(collectText).join('')
-  return ''
-}
-
-/** Web フォントに含める文字。画面に出る文章はすべてこのファイルに置く。 */
-export const usedGlyphs = (): string => {
-  const ascii = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('')
-  const text = collectText([site, nav, hero, apps, labels, team, works, range, contact])
-  return [...new Set(ascii + text)].sort().join('')
-}
+/** Web フォントに含める文字。トップページに出る文章はすべてこのファイルに置く。 */
+export const usedGlyphs = (): string => glyphsOf([site, nav, hero, apps, labels, team, works, range, contact])
