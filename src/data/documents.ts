@@ -1,4 +1,4 @@
-import { apps, site, type AppEntry } from './content'
+import { apps, labels, site, type AppEntry } from './content'
 import { glyphsOf } from './glyphs'
 
 export interface DocumentLink {
@@ -27,7 +27,7 @@ export const documentLabels = {
   home: 'トップへ',
   support: 'サポート',
   privacy: 'プライバシーポリシー',
-  contactForm: 'フォームで問い合わせる',
+  contactForm: labels.form,
   contactX: 'X で問い合わせる',
   effective: '施行日',
 } as const
