@@ -9,6 +9,8 @@ const MAX_SCRIPT = 0.62 * KIB * KIB
 const OUTPUT = 'dist'
 // 検索や SNS のためのファイルで、ページを開いた人の端末には届かない。
 const NOT_LOADED = new Set(['og.png', 'app-ads.txt'])
+// サポートとポリシーの URL は App Store に登録するので、消えると審査や利用者の問い合わせに響く。
+const REQUIRED_PAGES = ['index.html', 'support/index.html', 'privacy/subslife/index.html']
 const COMPRESSIBLE = /\.(html|css|js|svg)$/
 
 if (!existsSync(OUTPUT)) {
@@ -22,9 +24,10 @@ const files = readdirSync(OUTPUT, { recursive: true, withFileTypes: true })
     const content = readFileSync(join(parentPath, name))
     return { name, size: COMPRESSIBLE.test(name) ? gzipSync(content).length : content.length }
   })
-const required = [/^index\.html$/, /\.js$/, /\.woff2$/]
-const missing = required.filter((pattern) => !files.some(({ name }) => pattern.test(name)))
+const missingPages = REQUIRED_PAGES.filter((page) => !existsSync(join(OUTPUT, page)))
 // Google Fonts に届かなくても astro build は成功し、書体の無いサイトができてしまう。
+const missingTypes = ['.js', '.woff2'].filter((extension) => !files.some(({ name }) => name.endsWith(extension)))
+const missing = [...missingPages, ...missingTypes]
 if (missing.length > 0) {
   console.error(`必要なファイルが dist にありません: ${missing.join(', ')}`)
   process.exit(1)

@@ -1,0 +1,6 @@
+:root {
+  --gutter: clamp(20px, 4vw, 56px);
+  --ink: #17191c;
+  --paper: #fff;
+  --sun: #ffc91f;
+}

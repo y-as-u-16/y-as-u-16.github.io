@@ -1,0 +1,20 @@
+---
+import DocumentSections from '../components/DocumentSections.astro'
+import { site } from '../data/content'
+import { appNameOf, contactFormUrl, documentLabels, privacyPath, privacyPolicies, support } from '../data/documents'
+import DocumentPage from '../layouts/DocumentPage.astro'
+---
+
+<DocumentPage title={documentLabels.support} description={support.description}>
+  <h1>{documentLabels.support}</h1>
+  <p class="lead">{support.lead}</p>
+  <div class="actions">
+    <a class="cta" href={contactFormUrl}>{documentLabels.contactForm}</a>
+    <a class="cta sub" href={site.xUrl}>{documentLabels.contactX}</a>
+  </div>
+  <DocumentSections sections={support.sections} />
+  <section>
+    <h2>{documentLabels.privacy}</h2>
+    <ul>{privacyPolicies.map((policy) => <li><a href={privacyPath(policy)}>{appNameOf(policy)}</a></li>)}</ul>
+  </section>
+</DocumentPage>

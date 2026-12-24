@@ -1,0 +1,22 @@
+---
+import type { DocumentSection } from '../data/documents'
+
+interface Props {
+  sections: readonly DocumentSection[]
+}
+const { sections } = Astro.props
+---
+
+{
+  sections.map(({ heading, paragraphs = [], items = [], note, links = [] }) => (
+    <section>
+      <h2>{heading}</h2>
+      {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      {items.length > 0 && <ul>{items.map((item) => <li>{item}</li>)}</ul>}
+      {note && <p>{note}</p>}
+      {links.map(({ label, href }) => (
+        <p><a href={href}>{label}</a></p>
+      ))}
+    </section>
+  ))
+}
