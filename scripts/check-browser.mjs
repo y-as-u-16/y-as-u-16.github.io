@@ -1,7 +1,8 @@
 import { preview } from 'astro'
 import { chromium } from 'playwright-core'
 
-const LIMITS = { drawCalls: 100, largestPaintMs: 2500, layoutShift: 0.1 }
+const LIMITS = { drawCalls: 100, largestPaintMs: 2500, layoutShift: 0.1, scrollSlipPx: 1 }
+const SCROLL_STEP = 60
 const SECTIONS = ['.hero', '#basematch', '#cookory', '#subslife', '#liftra', '#map', '#photo', 'footer']
 const PORT = 4329
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }
@@ -49,13 +50,31 @@ async function countDrawCalls(browser, url) {
   return Math.max(...counts)
 }
 
+// 描き直す前でも 3D がページと同じだけ動くこと。画面に固定すると、遅れて震えて見える。
+async function measureScrollSlip(browser, url) {
+  const page = await browser.newPage(PHONE)
+  await page.goto(url)
+  await page.waitForSelector('#stage[data-calls]', { timeout: 20000 })
+  const { slip, home } = await page.evaluate((step) => {
+    const topOf = (selector) => document.querySelector(selector).getBoundingClientRect().top
+    const before = { stage: topOf('#stage'), hero: topOf('.hero') }
+    scrollBy({ top: step, behavior: 'instant' })
+    if (topOf('.hero') === before.hero) throw new Error('スクロールできませんでした')
+    return { slip: Math.abs(topOf('#stage') - before.stage - (topOf('.hero') - before.hero)), home: before.stage }
+  }, SCROLL_STEP)
+  // 描き直したあとは画面へ戻ること。戻らないと、3D がページと一緒に流れて消える。
+  await page.waitForFunction((top) => Math.abs(document.querySelector('#stage').getBoundingClientRect().top - top) < 1, home, { timeout: 5000 })
+  await page.close()
+  return slip
+}
+
 const server = await preview({ server: { port: PORT }, logLevel: 'error' })
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
 let hasFailed = false
 
 try {
   const url = `http://localhost:${server.port}/`
-  const results = { ...(await measureLoading(browser, url)), drawCalls: await countDrawCalls(browser, url) }
+  const results = { ...(await measureLoading(browser, url)), drawCalls: await countDrawCalls(browser, url), scrollSlipPx: await measureScrollSlip(browser, url) }
   for (const [name, limit] of Object.entries(LIMITS)) {
     const isOk = results[name] <= limit
     hasFailed ||= !isOk
