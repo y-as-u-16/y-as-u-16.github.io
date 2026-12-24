@@ -32,7 +32,7 @@ import '../styles/global.css'
   </head>
   <body>
     <a class="skip" href="#apps">{labels.skip}</a>
-    <canvas id="stage" aria-hidden="true"></canvas>
+    <div class="stage-layer"><canvas id="stage" aria-hidden="true"></canvas></div>
     <header id="header">
       <a href="#top">{site.handle}</a>
       <nav>{nav.map(({ href, label }) => <a href={href}>{label}</a>)}</nav>

@@ -15,6 +15,7 @@ body {
   font-weight: 600;
   line-height: 1.8;
   overflow-x: clip;
+  position: relative;
 }
 a { color: inherit; }
 img { display: block; }
@@ -29,7 +30,11 @@ p { text-wrap: pretty; word-break: auto-phrase; }
 .skip:focus { transform: none; }
 .skip:focus-visible { outline-color: var(--ink); }
 
-#stage { position: fixed; z-index: 1; inset: 0; width: 100%; height: 100lvh; pointer-events: none; }
+/* 画面に固定すると、ブラウザのスクロールに 3D が遅れて震えて見える。ページに載せて一緒に動かし、上下に余分に描いて端の欠けを防ぐ。 */
+.stage-layer { position: absolute; z-index: 1; inset: 0; overflow: hidden; pointer-events: none; }
+/* clip が使えない iOS 15 では hidden のまま切り取る。切り取らないと、ページの下に空白が伸び続ける。 */
+@supports (overflow: clip) { .stage-layer { overflow: clip; } }
+#stage { --overscan: 15lvh; position: absolute; top: calc(-1 * var(--overscan)); left: 0; width: 100%; height: calc(100lvh + 2 * var(--overscan)); }
 
 header { position: fixed; z-index: 12; inset: 0 0 auto; display: flex; justify-content: space-between; padding: 16px var(--gutter); font-size: 15px; transition: color 0.2s, transform 0.3s; }
 header.on-dark { color: var(--paper); }

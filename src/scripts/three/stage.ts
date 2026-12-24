@@ -11,7 +11,6 @@ import { CAMERA_DISTANCE, createView, usesSoftwareRenderer, VIEW_HEIGHT } from '
 const NARROW_WIDTH = 700
 const FULL_PILE = 1
 const CONTACT_PILE = 0.62
-const WARM_UP_DELAY = 2600
 const MEASURE_AFTER = 1500
 const REFILL_DELAY = 200
 // 120Hz の画面でも約60コマに抑え、電池の消費を減らす。90Hz は間引くと45コマに落ちるので、そのまま描く。
@@ -69,6 +68,7 @@ export function createStage(onFail: (error: unknown) => void): void {
   let level = isSoftware ? levels.length - 1 : 0
   let width = 0
   let height = 0
+  let overscan = 0
   let halfWidth = 0
   let isWide = true
   let clock = 0
@@ -165,6 +165,7 @@ export function createStage(onFail: (error: unknown) => void): void {
     const isStill = view === previousView && shake < 0.001 && !stars.some(({ holder }) => holder.visible) && (!pile.group.visible || pile.isResting())
     if (seconds > 0 && isStill) return
     previousView = view
+    canvas.style.transform = `translateY(${scrollY}px)`
     renderer.render(scene, camera)
     // npm run budget:browser が読む。
     canvas.dataset.calls = String(renderer.info.render.calls)
@@ -177,12 +178,14 @@ export function createStage(onFail: (error: unknown) => void): void {
 
   function resize(): void {
     width = canvas.clientWidth
-    height = canvas.clientHeight
+    // offsetTop は整数に丸められ、画面の高さが 1px ずれる。
+    overscan = -parseFloat(getComputedStyle(canvas).top)
+    height = Math.round(canvas.getBoundingClientRect().height - overscan * 2)
     renderer.setPixelRatio(Math.min(devicePixelRatio, levels[level]!.pixelRatio))
     sun.castShadow = levels[level]!.shadows
-    renderer.setSize(width, height, false)
+    renderer.setSize(width, height + overscan * 2, false)
     camera.aspect = width / height
-    camera.updateProjectionMatrix()
+    camera.setViewOffset(width, height, 0, -overscan, width, height + overscan * 2)
     halfWidth = (VIEW_HEIGHT / 2) * camera.aspect
     isWide = camera.aspect > 1
   }
@@ -218,7 +221,7 @@ export function createStage(onFail: (error: unknown) => void): void {
     pointer.coast()
     const isCovered = covers.some((cover) => {
       const { top, bottom } = cover.getBoundingClientRect()
-      return top <= 0 && bottom >= height
+      return top <= -overscan && bottom >= height + overscan
     })
     if (!isCovered) draw(Math.min(0.05, elapsed / 1000))
   }
@@ -251,7 +254,7 @@ export function createStage(onFail: (error: unknown) => void): void {
   addEventListener('resize', handleResize)
   reducedMotion.addEventListener('change', applyMotionPreference)
 
-  const whenIdle = window.requestIdleCallback ?? ((callback: () => void) => setTimeout(callback, 60))
+  const whenIdle = window.requestIdleCallback ?? ((callback: () => void) => setTimeout(callback, 16))
   const buildNext = (): void => {
     const next = stars.find(({ model }) => !model)
     if (!next || hasStopped) return
@@ -260,5 +263,6 @@ export function createStage(onFail: (error: unknown) => void): void {
     renderer.compile(next.holder, camera, scene)
     whenIdle(buildNext)
   }
-  setTimeout(() => whenIdle(buildNext), WARM_UP_DELAY)
+  // 起動直後の空き時間に済ませる。あとに回すと、スクロール中に引っかかる。
+  whenIdle(buildNext)
 }
