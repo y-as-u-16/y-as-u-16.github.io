@@ -95,7 +95,7 @@ export const range = {
   skills: [
     { label: 'アプリ', items: ['Swift', 'SwiftUI', 'Flutter', 'React Native'] },
     { label: 'Web', items: ['TypeScript', 'React', 'Ruby on Rails', 'Java'] },
-    { label: '裏側', items: ['Supabase', 'Firebase', 'AWS', 'Google Cloud', 'Python', 'Docker', 'GitHub Actions'] },
+    { label: 'サーバー・インフラ', items: ['Supabase', 'Firebase', 'AWS', 'Google Cloud', 'Python', 'Docker', 'GitHub Actions'] },
   ],
 } as const
 

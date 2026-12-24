@@ -79,7 +79,7 @@ a.cta:hover { transform: scale(1.05); }
 .team p, .range > p, footer p { font-size: clamp(17px, 1.6vw, 25px); }
 .range { padding: clamp(100px, 12vw, 190px) var(--gutter); background: var(--ink); color: var(--paper); }
 .range > p { margin: 28px 0 clamp(64px, 8vw, 120px); }
-dl > div { display: grid; grid-template-columns: clamp(110px, 14vw, 220px) 1fr; border-top: 1px solid rgb(255 255 255 / 25%); padding: 24px 0; }
+dl > div { display: grid; grid-template-columns: clamp(150px, 14vw, 220px) 1fr; border-top: 1px solid rgb(255 255 255 / 25%); padding: 24px 0; }
 dt { padding-top: 10px; }
 dd { display: flex; flex-wrap: wrap; gap: 2px clamp(20px, 2.6vw, 44px); font-size: clamp(26px, 3.6vw, 62px); font-weight: 900; letter-spacing: -0.02em; line-height: 1.35; }
 
