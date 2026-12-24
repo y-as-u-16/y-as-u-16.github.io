@@ -29,7 +29,7 @@ export const site = {
 export const nav = [
   { href: '#apps', label: 'アプリ' },
   { href: '#work', label: 'チーム' },
-  { href: '#contact', label: 'X' },
+  { href: '#contact', label: '問い合わせ' },
 ] as const
 
 export const hero = {
@@ -68,7 +68,7 @@ export const apps: readonly AppEntry[] = [
   },
 ]
 
-export const labels = { store: 'App Store', soon: '近日公開', x: 'X をひらく', skip: '本文へ移動' } as const
+export const labels = { store: 'App Store', soon: '近日公開', form: 'フォームで問い合わせる', x: 'X をひらく', skip: '本文へ移動' } as const
 
 export const team = {
   headline: ['ひとりでも、', 'チームでも。'],

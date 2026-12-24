@@ -4,6 +4,7 @@ import AppScene from '../components/AppScene.astro'
 import Headline from '../components/Headline.astro'
 import WorkScene from '../components/WorkScene.astro'
 import { apps, contact, hero, labels, nav, range, site, team, works } from '../data/content'
+import { contactFormUrl } from '../data/documents'
 import '../styles/global.css'
 ---
 
@@ -72,7 +73,10 @@ import '../styles/global.css'
     <footer id="contact">
       <Headline lines={contact.headline} />
       <p>{contact.lead}</p>
-      <a class="cta" href={site.xUrl} target="_blank" rel="noopener">{labels.x}</a>
+      <div class="actions">
+        <a class="cta" href={contactFormUrl} target="_blank" rel="noopener">{labels.form}</a>
+        <a class="cta sub" href={site.xUrl} target="_blank" rel="noopener">{labels.x}</a>
+      </div>
     </footer>
 
     <script>
