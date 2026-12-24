@@ -1,0 +1,17 @@
+---
+import type { WorkEntry } from '../data/content'
+import Headline from './Headline.astro'
+
+interface Props {
+  work: WorkEntry
+}
+const { work } = Astro.props
+---
+
+<section class="scene" id={work.id} data-scene data-dark={work.onDark}>
+  <div class="copy">
+    <Headline lines={work.headline} />
+    <p class="desc">{work.description}</p>
+    <p class="meta">{work.tech}</p>
+  </div>
+</section>

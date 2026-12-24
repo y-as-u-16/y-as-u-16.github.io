@@ -1,0 +1,26 @@
+---
+interface Props {
+  lines: readonly string[]
+  as?: 'h1' | 'h2'
+  perLetter?: boolean
+}
+const { lines, as: Tag = 'h2', perLetter = false } = Astro.props
+---
+
+{
+  perLetter ? (
+    <Tag aria-label={lines.join('')}>
+      {lines.map((line) => (
+        <span class="line" aria-hidden="true">
+          {[...line].map((letter) => <i>{letter}</i>)}
+        </span>
+      ))}
+    </Tag>
+  ) : (
+    <Tag>
+      {lines.map((line) => (
+        <span class="line">{line}</span>
+      ))}
+    </Tag>
+  )
+}
