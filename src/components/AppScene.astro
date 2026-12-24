@@ -26,7 +26,7 @@ const texture = await getImage({ src: screen, width: Math.min(800, screen.width)
     <p class="desc">{app.description}</p>
     {
       app.storeUrl ? (
-        <a class="cta" href={app.storeUrl} target="_blank" rel="noopener" aria-label={`${app.name}を ${labels.store} で見る`}>
+        <a class="cta" href={app.storeUrl} target="_blank" rel="noopener" aria-label={`${app.name}を ${labels.store}`}>
           {labels.store}
         </a>
       ) : (
