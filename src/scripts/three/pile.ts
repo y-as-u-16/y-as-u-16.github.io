@@ -1,0 +1,230 @@
+import { Body, Box, Cylinder, Plane, Quaternion, SAPBroadphase, Sphere, Vec3, World, type Shape } from 'cannon-es'
+import * as THREE from 'three'
+import { planDrops, type Drop, type DropKind, type PileArea } from './drops'
+import { bake, createBall, createBook, createCoin, createDumbbell, type ModelFactory } from './models'
+
+type Collider = [shape: Shape, offset?: Vec3, orientation?: Quaternion]
+interface Point {
+  x: number
+  y: number
+}
+
+const turned = (x: number, y: number, z: number, angle: number): Quaternion => new Quaternion().setFromAxisAngle(new Vec3(x, y, z), angle)
+const FACE_FRONT = turned(1, 0, 0, Math.PI / 2)
+const FACE_SIDE = turned(0, 0, 1, Math.PI / 2)
+const CYLINDER_SIDES = 10
+
+interface Kind {
+  create: ModelFactory
+  surface: THREE.MeshPhysicalMaterialParameters
+  tints?: readonly string[]
+  colliders: (scale: number) => Collider[]
+}
+
+const kinds: Record<DropKind, Kind> = {
+  ball: { create: createBall, surface: { roughness: 0.65 }, colliders: (s) => [[new Sphere(1.25 * s)]] },
+  book: {
+    create: createBook,
+    surface: { roughness: 0.6 },
+    tints: ['#ffffff', '#ff9d78', '#ffffff', '#ffd9a0'],
+    colliders: (s) => [[new Box(new Vec3(s, 1.25 * s, 0.3 * s))]],
+  },
+  coin: {
+    create: createCoin,
+    surface: { roughness: 0.3, metalness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.18 },
+    colliders: (s) => [[new Cylinder(0.78 * s, 0.78 * s, 0.3 * s, CYLINDER_SIDES), new Vec3(), FACE_FRONT]],
+  },
+  dumbbell: {
+    create: createDumbbell,
+    surface: { roughness: 0.42, clearcoat: 0.8, clearcoatRoughness: 0.18 },
+    colliders: (s) => [-1, 1].map((side) => [new Cylinder(0.92 * s, 0.92 * s, 0.48 * s, CYLINDER_SIDES), new Vec3(1.23 * side * s, 0, 0), FACE_SIDE]),
+  },
+}
+
+// これより粗いと、速く落ちるコインがボールにめり込んだまま戻らない。
+const STEP = 1 / 120
+const MAX_STEPS_PER_FRAME = 6
+const FRONT_WALL = 1.25
+const BACK_WALL = -1.45
+const HAND_RADIUS = 0.62
+const HAND_PARKED_Y = -50
+const HAND_MAX_SPEED = 22
+const BURST_RADIUS = 2.6
+const FIRST_BALL_FLOOR = 1.35
+const REST_AFTER = 5
+const SETTLE_STEPS = 660
+const CAPACITY = 64
+const DETAIL = 0.62
+
+interface Item {
+  body: Body
+  mesh: THREE.InstancedMesh
+  index: number
+  scale: number
+}
+
+export interface Pile {
+  group: THREE.Group
+  isResting: () => boolean
+  reset: (area: PileArea) => void
+  update: (seconds: number, pointer: Point | null) => void
+  settle: () => void
+  burst: (point: Point) => void
+  wake: () => void
+}
+
+function createKindMesh({ create, surface }: Kind): THREE.InstancedMesh {
+  const surfaceMaterial = surface.clearcoat
+    ? new THREE.MeshPhysicalMaterial({ vertexColors: true, ...surface })
+    : new THREE.MeshStandardMaterial({ vertexColors: true, ...surface })
+  const instanced = new THREE.InstancedMesh(bake(create, DETAIL), surfaceMaterial, CAPACITY)
+  instanced.castShadow = instanced.receiveShadow = true
+  instanced.frustumCulled = false
+  instanced.count = 0
+  return instanced
+}
+
+export function createPile(onSlam: (x: number) => void): Pile {
+  const meshes: Record<DropKind, THREE.InstancedMesh> = {
+    ball: createKindMesh(kinds.ball),
+    book: createKindMesh(kinds.book),
+    coin: createKindMesh(kinds.coin),
+    dumbbell: createKindMesh(kinds.dumbbell),
+  }
+  const group = new THREE.Group().add(...Object.values(meshes))
+
+  const matrix = new THREE.Matrix4()
+  const position = new THREE.Vector3()
+  const rotation = new THREE.Quaternion()
+  const size = new THREE.Vector3()
+  const color = new THREE.Color()
+  let world = new World()
+  let hand = new Body()
+  let items: Item[] = []
+  let queue: Drop[] = []
+  let time = 0
+  let pending = 0
+  let restless = 0
+  let hasSlammed = false
+
+  function addWall(x: number, z: number, orientation: Quaternion): void {
+    const wall = new Body({ type: Body.STATIC, shape: new Plane() })
+    wall.position.set(x, 0, z)
+    wall.quaternion.copy(orientation)
+    world.addBody(wall)
+  }
+
+  function spawn({ kind, scale, x, y, z, speed }: Drop): void {
+    const spin = items.length * 2.4
+    const body = new Body({ mass: scale ** 3 * 10, linearDamping: 0.05, angularDamping: 0.25 })
+    for (const collider of kinds[kind].colliders(scale)) body.addShape(...collider)
+    body.position.set(x, y, z)
+    body.velocity.set(0, -speed, 0)
+    body.quaternion.setFromEuler(spin, spin * 1.7, spin * 0.6)
+    body.angularVelocity.set(Math.sin(spin) * 4, Math.cos(spin) * 3, Math.sin(spin * 2) * 4)
+    world.addBody(body)
+    const target = meshes[kind]
+    const index = target.count++
+    const tints = kinds[kind].tints ?? ['#ffffff']
+    target.setColorAt(index, color.set(tints[index % tints.length]!))
+    if (target.instanceColor) target.instanceColor.needsUpdate = true
+    items.push({ body, mesh: target, index, scale })
+  }
+
+  function step(): void {
+    time += STEP
+    restless -= STEP
+    while (queue[0] && queue[0].at <= time) spawn(queue.shift()!)
+    world.step(STEP)
+    const first = items[0]?.body.position
+    if (!hasSlammed && first && first.y < FIRST_BALL_FLOOR) {
+      hasSlammed = true
+      onSlam(first.x)
+    }
+  }
+
+  function syncMeshes(): void {
+    for (const { body, mesh, index, scale } of items) {
+      const { x, y, z, w } = body.quaternion
+      position.set(body.position.x, body.position.y, body.position.z)
+      mesh.setMatrixAt(index, matrix.compose(position, rotation.set(x, y, z, w), size.setScalar(scale)))
+    }
+    for (const mesh of Object.values(meshes)) mesh.instanceMatrix.needsUpdate = true
+  }
+
+  function moveHand(pointer: Point | null, seconds: number): void {
+    if (!pointer) {
+      hand.position.set(0, HAND_PARKED_Y, 0)
+      hand.velocity.setZero()
+      return
+    }
+    if (hand.position.y === HAND_PARKED_Y) {
+      hand.position.set(pointer.x, pointer.y, 0.15)
+      return
+    }
+    // 物理演算に押す強さを伝えるため、位置ではなく速さで動かす。
+    const toSpeed = (distance: number): number => THREE.MathUtils.clamp(distance / seconds, -HAND_MAX_SPEED, HAND_MAX_SPEED)
+    hand.velocity.set(toSpeed(pointer.x - hand.position.x), toSpeed(pointer.y - hand.position.y), 0)
+  }
+
+  const wake = (): void => {
+    restless = REST_AFTER
+  }
+  // 細かい揺れが残って物理演算の自動停止が効かないため、時間で止めて電池の消費を抑える。
+  const isResting = (): boolean => queue.length === 0 && restless <= 0
+
+  return {
+    group,
+    isResting,
+    wake,
+    reset(area) {
+      world = new World({ gravity: new Vec3(0, -24, 0) })
+      world.broadphase = new SAPBroadphase(world)
+      world.defaultContactMaterial.friction = 0.4
+      world.defaultContactMaterial.restitution = 0.18
+      items = []
+      queue = planDrops(area)
+      time = pending = 0
+      hasSlammed = false
+      restless = (queue.at(-1)?.at ?? 0) + REST_AFTER
+      for (const mesh of Object.values(meshes)) mesh.count = 0
+      addWall(0, 0, turned(1, 0, 0, -Math.PI / 2))
+      addWall(0, BACK_WALL, new Quaternion())
+      addWall(0, FRONT_WALL, turned(0, 1, 0, Math.PI))
+      addWall(-area.halfWidth, 0, turned(0, 1, 0, Math.PI / 2))
+      addWall(area.halfWidth, 0, turned(0, 1, 0, -Math.PI / 2))
+      hand = new Body({ type: Body.KINEMATIC, shape: new Sphere(HAND_RADIUS) })
+      hand.position.set(0, HAND_PARKED_Y, 0)
+      world.addBody(hand)
+    },
+    update(seconds, pointer) {
+      if (isResting()) return
+      pending = Math.min(pending + seconds, STEP * MAX_STEPS_PER_FRAME)
+      const count = Math.floor(pending / STEP)
+      if (count === 0) return
+      pending -= count * STEP
+      moveHand(pointer, count * STEP)
+      for (let i = 0; i < count; i++) step()
+      syncMeshes()
+    },
+    settle() {
+      for (let i = 0; i < SETTLE_STEPS; i++) step()
+      restless = 0
+      syncMeshes()
+    },
+    burst({ x, y }) {
+      wake()
+      for (const { body } of items) {
+        const dx = body.position.x - x
+        const dy = body.position.y - y + 0.5
+        const distance = Math.hypot(dx, dy, 0.4)
+        if (distance >= BURST_RADIUS) continue
+        const force = (BURST_RADIUS - distance) * 6
+        body.velocity.x += (dx / distance) * force
+        body.velocity.y += (dy / distance) * force + force * 0.8
+        body.angularVelocity.x += force * 0.4
+        body.angularVelocity.z -= dx * force * 0.4
+      }
+    },
+  }
+}

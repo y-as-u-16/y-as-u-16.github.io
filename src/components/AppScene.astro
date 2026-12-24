@@ -1,0 +1,38 @@
+---
+import type { ImageMetadata } from 'astro'
+import { Image, getImage } from 'astro:assets'
+import { labels, type AppEntry } from '../data/content'
+import Headline from './Headline.astro'
+
+interface Props {
+  app: AppEntry
+}
+const { app } = Astro.props
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/apps/*.{png,jpg}', { eager: true })
+const pick = (name: string): ImageMetadata => {
+  const file = files[`../assets/apps/${name}`]
+  if (!file) throw new Error(`画像がありません: ${name}`)
+  return file.default
+}
+const screen = pick(`${app.id}-screen.png`)
+const texture = await getImage({ src: screen, width: Math.min(800, screen.width), format: 'webp', quality: 80 })
+---
+
+<section class="scene" id={app.id} data-scene data-dark={app.onDark} data-screen={texture.src}>
+  <div class="copy">
+    <Headline lines={app.headline} />
+    <p class="name"><Image src={pick(`${app.id}.jpg`)} alt="" width={44} height={44} densities={[1, 2]} />{app.name}</p>
+    <p class="desc">{app.description}</p>
+    {
+      app.storeUrl ? (
+        <a class="cta" href={app.storeUrl} target="_blank" rel="noopener" aria-label={`${app.name}を ${labels.store} で見る`}>
+          {labels.store}
+        </a>
+      ) : (
+        <span class="cta soon">{labels.soon}</span>
+      )
+    }
+  </div>
+  <img class="flat-screen" src={texture.src} alt={`${app.name}の画面`} width={screen.width} height={screen.height} loading="lazy" />
+</section>

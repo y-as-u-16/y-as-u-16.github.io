@@ -1,0 +1,80 @@
+---
+import { Font } from 'astro:assets'
+import AppScene from '../components/AppScene.astro'
+import Headline from '../components/Headline.astro'
+import WorkScene from '../components/WorkScene.astro'
+import { apps, contact, hero, labels, nav, range, site, team, works } from '../data/content'
+import '../styles/global.css'
+---
+
+<!doctype html>
+<html lang="ja" class="no-3d">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{site.title}</title>
+    <meta name="description" content={site.description} />
+    <meta name="theme-color" content="#ffc91f" />
+    <link rel="canonical" href={Astro.site} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={site.title} />
+    <meta property="og:description" content={site.description} />
+    <meta property="og:url" content={Astro.site} />
+    <meta property="og:image" content={new URL('/og.png', Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <Font cssVariable="--font-noto" preload={[{ weight: 900 }]} />
+    <script is:inline>
+      if (window.WebGL2RenderingContext) document.documentElement.classList.remove('no-3d')
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#apps">{labels.skip}</a>
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <header id="header">
+      <a href="#top">{site.handle}</a>
+      <nav>{nav.map(({ href, label }) => <a href={href}>{label}</a>)}</nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" data-pile>
+        <Headline as="h1" lines={hero.headline} perLetter />
+        <p>{hero.lead.map((line) => <span class="line">{line}</span>)}</p>
+      </section>
+
+      <div id="apps">{apps.map((app) => <AppScene app={app} />)}</div>
+
+      <section class="cover team" id="work" data-cover>
+        <Headline lines={team.headline} />
+        <p>{team.lead}</p>
+      </section>
+
+      {works.map((work) => <WorkScene work={work} />)}
+
+      <section class="cover range" data-cover data-dark>
+        <Headline lines={range.headline} />
+        <p>{range.lead.map((phrase) => <span class="phrase">{phrase}</span>)}</p>
+        <dl>
+          {
+            range.skills.map(({ label, items }) => (
+              <div>
+                <dt>{label}</dt>
+                <dd>{items.map((item) => <span>{item}</span>)}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+    </main>
+
+    <footer id="contact" data-pile>
+      <Headline lines={contact.headline} />
+      <p>{contact.lead}</p>
+      <a class="cta" href={site.xUrl} target="_blank" rel="noopener">{labels.x}</a>
+    </footer>
+
+    <script>
+      import '../scripts/main'
+    </script>
+  </body>
+</html>
