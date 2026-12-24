@@ -22,6 +22,14 @@ const files = readdirSync(OUTPUT, { recursive: true, withFileTypes: true })
     const content = readFileSync(join(parentPath, name))
     return { name, size: COMPRESSIBLE.test(name) ? gzipSync(content).length : content.length }
   })
+const required = [/^index\.html$/, /\.js$/, /\.woff2$/]
+const missing = required.filter((pattern) => !files.some(({ name }) => pattern.test(name)))
+// Google Fonts に届かなくても astro build は成功し、書体の無いサイトができてしまう。
+if (missing.length > 0) {
+  console.error(`必要なファイルが dist にありません: ${missing.join(', ')}`)
+  process.exit(1)
+}
+
 const sum = (list) => list.reduce((total, { size }) => total + size, 0)
 const results = [
   { label: '全体', size: sum(files), max: MAX_TOTAL },

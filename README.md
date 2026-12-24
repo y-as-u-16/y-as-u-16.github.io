@@ -26,6 +26,6 @@ npm run dev
 | `npm run check` | 型の検査 |
 | `npm test` | ユニットテスト |
 | `npm run budget` | 通信量の上限（全体 1.2 MiB、JS 0.62 MiB）。先に `npm run build` を実行する |
-| `npm run budget:browser` | 描画回数・表示の速さ・ずれの上限。Google Chrome が要る |
+| `npm run budget:browser` | 描画回数・表示の速さ・ずれの上限。先に `npm run build` を実行する。Google Chrome が要る |
 
 `main` に入ると、GitHub Actions が検査してから GitHub Pages に公開する。

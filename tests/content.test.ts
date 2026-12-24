@@ -1,6 +1,12 @@
 import { existsSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
-import { apps, hero, usedGlyphs, works } from '../src/data/content'
+import * as content from '../src/data/content'
+
+const { apps, usedGlyphs, ...texts } = content
+const collectStrings = (value: unknown): string[] => {
+  if (typeof value === 'string') return [value]
+  return value && typeof value === 'object' ? Object.values(value).flatMap(collectStrings) : []
+}
 
 describe('content', () => {
   test.each(apps)('$name の画像がそろっている', ({ id }) => {
@@ -15,10 +21,10 @@ describe('content', () => {
     expect(links.every((link) => /^https:\/\/apps\.apple\.com\/jp\/app\/id\d+$/.test(link))).toBe(true)
   })
 
-  test('画面に出す文字がフォントにすべて含まれる', () => {
+  test('このファイルの文字がフォントにすべて含まれる', () => {
     const glyphs = new Set(usedGlyphs())
-    const shown = [...hero.headline, ...hero.lead, ...works.map(({ description }) => description)].join('')
+    const shown = collectStrings([apps, texts]).join('')
 
-    expect([...shown].every((letter) => glyphs.has(letter))).toBe(true)
+    expect([...shown].filter((letter) => !glyphs.has(letter))).toEqual([])
   })
 })

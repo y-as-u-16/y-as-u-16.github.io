@@ -13,6 +13,7 @@ function updateHeader(): void {
     return top <= HEADER_CENTER && bottom > HEADER_CENTER
   })
   header?.classList.toggle('on-dark', current?.hasAttribute('data-dark') ?? false)
+  if (header) header.style.backgroundColor = current && scrollY > HIDE_AFTER ? getComputedStyle(current).backgroundColor : ''
   if (Math.abs(scrollY - previousY) <= SCROLL_NOISE) return
   header?.classList.toggle('away', scrollY > previousY && scrollY > HIDE_AFTER)
   previousY = scrollY
@@ -21,14 +22,18 @@ function updateHeader(): void {
 addEventListener('scroll', updateHeader, { passive: true })
 updateHeader()
 
+// 3D が動かない端末では、画像だけの表示に切り替える。
+function showWithoutStage(error: unknown): void {
+  root.classList.add('no-3d')
+  console.warn('3D を表示できません', error)
+}
+
 async function startStage(): Promise<void> {
   try {
     const { createStage } = await import('./three/stage')
-    createStage()
+    createStage(showWithoutStage)
   } catch (error: unknown) {
-    // 3D が動かない端末では、画像だけの表示に切り替える。
-    root.classList.add('no-3d')
-    console.warn('3D を表示できません', error)
+    showWithoutStage(error)
   }
 }
 

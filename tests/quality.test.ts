@@ -15,8 +15,22 @@ describe('createSlownessMeter', () => {
     expect(feed(50, 40)).toBe(true)
   })
 
-  test('一瞬だけの遅れでは知らせない', () => {
-    expect(feed(50, 3)).toBe(false)
+  test('30fps に抑えられた端末は遅いとみなさない', () => {
+    expect(feed(33.4, 300)).toBe(false)
+  })
+
+  test('なめらかな中の一瞬の引っかかりでは知らせない', () => {
+    const isSlow = createSlownessMeter()
+    const frames = Array.from({ length: 300 }, (_, i) => (i % 60 === 0 ? 700 : 16.7))
+
+    expect(frames.some((frameMs) => isSlow(frameMs))).toBe(false)
+  })
+
+  test('長くなめらかに動いたあとでも、遅くなれば知らせる', () => {
+    const isSlow = createSlownessMeter()
+    for (let i = 0; i < 2000; i++) isSlow(16.7)
+
+    expect(Array.from({ length: 60 }, () => isSlow(50)).some(Boolean)).toBe(true)
   })
 
   test('タブを離れていた時間は数えない', () => {

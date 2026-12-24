@@ -63,12 +63,18 @@ interface Item {
   scale: number
 }
 
+interface Snapshot {
+  count: number
+  matrices: Float32Array
+  colors: Float32Array
+}
+
 export interface Pile {
   group: THREE.Group
   isResting: () => boolean
   reset: (area: PileArea) => void
   update: (seconds: number, pointer: Point | null) => void
-  settle: () => void
+  settle: (area: PileArea) => void
   burst: (point: Point) => void
   wake: () => void
 }
@@ -80,8 +86,25 @@ function createKindMesh({ create, surface }: Kind): THREE.InstancedMesh {
   const instanced = new THREE.InstancedMesh(bake(create, DETAIL), surfaceMaterial, CAPACITY)
   instanced.castShadow = instanced.receiveShadow = true
   instanced.frustumCulled = false
+  // 色の有無でシェーダーが変わる。最初から付けておかないと、落下の最中に作り直しで引っかかる。
+  instanced.setColorAt(0, new THREE.Color('#ffffff'))
   instanced.count = 0
   return instanced
+}
+
+const snapshotMesh = ({ count, instanceMatrix, instanceColor }: THREE.InstancedMesh): Snapshot => ({
+  count,
+  matrices: Float32Array.from(instanceMatrix.array),
+  colors: Float32Array.from(instanceColor?.array ?? []),
+})
+
+function restoreMesh(mesh: THREE.InstancedMesh, { count, matrices, colors }: Snapshot): void {
+  mesh.count = count
+  mesh.instanceMatrix.array.set(matrices)
+  mesh.instanceMatrix.needsUpdate = true
+  if (!mesh.instanceColor) return
+  mesh.instanceColor.array.set(colors)
+  mesh.instanceColor.needsUpdate = true
 }
 
 export function createPile(onSlam: (x: number) => void): Pile {
@@ -91,13 +114,15 @@ export function createPile(onSlam: (x: number) => void): Pile {
     coin: createKindMesh(kinds.coin),
     dumbbell: createKindMesh(kinds.dumbbell),
   }
-  const group = new THREE.Group().add(...Object.values(meshes))
+  const all = Object.values(meshes)
+  const group = new THREE.Group().add(...all)
 
   const matrix = new THREE.Matrix4()
   const position = new THREE.Vector3()
   const rotation = new THREE.Quaternion()
   const size = new THREE.Vector3()
   const color = new THREE.Color()
+  const settled = new Map<string, Snapshot[]>()
   let world = new World()
   let hand = new Body()
   let items: Item[] = []
@@ -149,7 +174,7 @@ export function createPile(onSlam: (x: number) => void): Pile {
       position.set(body.position.x, body.position.y, body.position.z)
       mesh.setMatrixAt(index, matrix.compose(position, rotation.set(x, y, z, w), size.setScalar(scale)))
     }
-    for (const mesh of Object.values(meshes)) mesh.instanceMatrix.needsUpdate = true
+    for (const mesh of all) mesh.instanceMatrix.needsUpdate = true
   }
 
   function moveHand(pointer: Point | null, seconds: number): void {
@@ -173,30 +198,32 @@ export function createPile(onSlam: (x: number) => void): Pile {
   // 細かい揺れが残って物理演算の自動停止が効かないため、時間で止めて電池の消費を抑える。
   const isResting = (): boolean => queue.length === 0 && restless <= 0
 
+  function reset(area: PileArea): void {
+    world = new World({ gravity: new Vec3(0, -24, 0) })
+    world.broadphase = new SAPBroadphase(world)
+    world.defaultContactMaterial.friction = 0.4
+    world.defaultContactMaterial.restitution = 0.18
+    items = []
+    queue = planDrops(area)
+    time = pending = 0
+    hasSlammed = false
+    restless = (queue.at(-1)?.at ?? 0) + REST_AFTER
+    for (const mesh of all) mesh.count = 0
+    addWall(0, 0, turned(1, 0, 0, -Math.PI / 2))
+    addWall(0, BACK_WALL, new Quaternion())
+    addWall(0, FRONT_WALL, turned(0, 1, 0, Math.PI))
+    addWall(-area.halfWidth, 0, turned(0, 1, 0, Math.PI / 2))
+    addWall(area.halfWidth, 0, turned(0, 1, 0, -Math.PI / 2))
+    hand = new Body({ type: Body.KINEMATIC, shape: new Sphere(HAND_RADIUS) })
+    hand.position.set(0, HAND_PARKED_Y, 0)
+    world.addBody(hand)
+  }
+
   return {
     group,
     isResting,
     wake,
-    reset(area) {
-      world = new World({ gravity: new Vec3(0, -24, 0) })
-      world.broadphase = new SAPBroadphase(world)
-      world.defaultContactMaterial.friction = 0.4
-      world.defaultContactMaterial.restitution = 0.18
-      items = []
-      queue = planDrops(area)
-      time = pending = 0
-      hasSlammed = false
-      restless = (queue.at(-1)?.at ?? 0) + REST_AFTER
-      for (const mesh of Object.values(meshes)) mesh.count = 0
-      addWall(0, 0, turned(1, 0, 0, -Math.PI / 2))
-      addWall(0, BACK_WALL, new Quaternion())
-      addWall(0, FRONT_WALL, turned(0, 1, 0, Math.PI))
-      addWall(-area.halfWidth, 0, turned(0, 1, 0, Math.PI / 2))
-      addWall(area.halfWidth, 0, turned(0, 1, 0, -Math.PI / 2))
-      hand = new Body({ type: Body.KINEMATIC, shape: new Sphere(HAND_RADIUS) })
-      hand.position.set(0, HAND_PARKED_Y, 0)
-      world.addBody(hand)
-    },
+    reset,
     update(seconds, pointer) {
       if (isResting()) return
       pending = Math.min(pending + seconds, STEP * MAX_STEPS_PER_FRAME)
@@ -207,10 +234,19 @@ export function createPile(onSlam: (x: number) => void): Pile {
       for (let i = 0; i < count; i++) step()
       syncMeshes()
     },
-    settle() {
-      for (let i = 0; i < SETTLE_STEPS; i++) step()
+    settle(area) {
+      const key = JSON.stringify(area)
+      const known = settled.get(key)
+      reset(area)
+      if (known) {
+        queue = []
+        known.forEach((snapshot, i) => restoreMesh(all[i]!, snapshot))
+      } else {
+        for (let i = 0; i < SETTLE_STEPS; i++) step()
+        syncMeshes()
+        settled.set(key, all.map(snapshotMesh))
+      }
       restless = 0
-      syncMeshes()
     },
     burst({ x, y }) {
       wake()

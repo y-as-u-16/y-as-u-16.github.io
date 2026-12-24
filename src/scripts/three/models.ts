@@ -4,6 +4,11 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const FULL_TURN = Math.PI * 2
 
+export interface Model {
+  root: THREE.Object3D
+  tick: (time: number) => void
+}
+
 export const material = (color: string, roughness = 0.55, metalness = 0): THREE.MeshStandardMaterial =>
   new THREE.MeshStandardMaterial({ color, roughness, metalness })
 
@@ -151,7 +156,7 @@ function roundedRect(width: number, height: number, radius: number): THREE.Shape
     .absarc(-x, -y, radius, HALF_TURN, HALF_TURN * 1.5)
 }
 
-export function createPhone(screenUrl: string, onLoad: () => void): THREE.Group {
+export function createPhone(screenUrl: string, onLoad: (texture: THREE.Texture) => void): THREE.Group {
   const width = 2.2
   const height = 4.78
   const bevel = { bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 4, curveSegments: 16 }

@@ -1,17 +1,12 @@
 import * as THREE from 'three'
 import type { SceneId } from '../../data/content'
 import { createGallery } from './gallery'
-import { bake, createBall, createBook, createCoin, createDumbbell, createPhone, material, mesh } from './models'
+import { bake, createBall, createBook, createCoin, createDumbbell, createPhone, material, mesh, type Model } from './models'
 import { createTerrain } from './terrain'
-
-export interface Model {
-  root: THREE.Object3D
-  tick: (time: number) => void
-}
 
 export interface SceneContext {
   screenUrl: string
-  onLoad: () => void
+  onLoad: (texture: THREE.Texture) => void
 }
 
 type Triple = [number, number, number]

@@ -27,8 +27,9 @@ p { text-wrap: pretty; word-break: auto-phrase; }
 
 .skip { position: fixed; z-index: 20; top: 8px; left: 8px; padding: 12px 20px; background: var(--ink); color: var(--paper); transform: translateY(-200%); }
 .skip:focus { transform: none; }
+.skip:focus-visible { outline-color: var(--ink); }
 
-#stage { position: fixed; z-index: 1; inset: 0; width: 100%; height: 100svh; pointer-events: none; }
+#stage { position: fixed; z-index: 1; inset: 0; width: 100%; height: 100lvh; pointer-events: none; }
 
 header { position: fixed; z-index: 12; inset: 0 0 auto; display: flex; justify-content: space-between; padding: 16px var(--gutter); font-size: 15px; transition: color 0.2s, transform 0.3s; }
 header.on-dark { color: var(--paper); }
@@ -55,6 +56,8 @@ h2 + .desc { margin-top: 32px; }
 
 .cta { display: inline-flex; align-items: center; min-height: 58px; margin-top: 32px; padding: 0 32px; border-radius: 99px; background: var(--ink); color: var(--paper); font-size: 17px; text-decoration: none; transition: transform 0.2s; }
 a.cta:hover { transform: scale(1.05); }
+.cta:focus-visible { outline-color: var(--ink); }
+[data-dark] .cta:focus-visible { outline-color: var(--paper); }
 [data-dark] .cta { background: var(--paper); color: var(--ink); }
 .cta.soon, [data-dark] .cta.soon { background: none; box-shadow: inset 0 0 0 2px currentColor; color: inherit; }
 
@@ -66,7 +69,7 @@ a.cta:hover { transform: scale(1.05); }
 #photo { background: #ffa9bd; color: #2a0a14; }
 
 .cover { z-index: 2; }
-.team { display: flex; align-items: end; justify-content: space-between; gap: 40px; padding: clamp(110px, 14vw, 220px) var(--gutter) clamp(36px, 4vw, 64px); background: var(--paper); }
+.team { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 40px; padding: clamp(110px, 14vw, 220px) var(--gutter) clamp(36px, 4vw, 64px); background: var(--paper); }
 .team h2, .range h2 { font-size: clamp(56px, 11.4vw, 210px); line-height: 1.08; }
 .team p, .range > p, footer p { font-size: clamp(17px, 1.6vw, 25px); }
 .range { padding: clamp(100px, 12vw, 190px) var(--gutter); background: var(--ink); color: var(--paper); }
@@ -76,6 +79,8 @@ dt { padding-top: 10px; }
 dd { display: flex; flex-wrap: wrap; gap: 2px clamp(20px, 2.6vw, 44px); font-size: clamp(26px, 3.6vw, 62px); font-weight: 900; letter-spacing: -0.02em; line-height: 1.35; }
 
 footer { min-height: 100svh; padding: clamp(110px, 15svh, 150px) var(--gutter) 0; background: var(--sun); overflow: clip; }
+.team .line { white-space: nowrap; }
+footer > * { position: relative; z-index: 2; }
 footer h2 { margin-bottom: 24px; font-size: clamp(56px, min(9.4vw, 16.5svh), 180px); }
 footer .cta { margin-top: 24px; }
 
@@ -102,6 +107,11 @@ footer .cta { margin-top: 24px; }
   dt { padding: 0; }
   .no-3d .scene { grid-template-columns: 1fr; padding-block: 72px; }
   .no-3d .flat-screen { height: auto; width: min(60vw, 260px); margin-top: 36px; justify-self: center; }
+}
+
+/* 横向きのスマホなど。物の山が、文章とボタンに重ならない高さを空ける。 */
+@media (min-aspect-ratio: 1/1) and (max-height: 640px) {
+  html:not(.no-3d) footer { padding-bottom: 44svh; }
 }
 
 @media (prefers-reduced-motion: reduce) {
