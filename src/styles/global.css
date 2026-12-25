@@ -87,7 +87,13 @@ footer h2 { margin-bottom: 24px; font-size: clamp(56px, min(9.4vw, 16.5svh), 180
 .actions .cta { margin-top: 0; }
 /* 弾んだ物が後ろに来ても、文字が読めるように塗る。 */
 .actions .cta.sub { background: var(--sun); }
-.support { display: inline-flex; align-items: center; min-height: 44px; margin-top: 16px; background: var(--sun); font-size: 14px; text-underline-offset: 0.2em; }
+/* 枠のないリンクは、塗ると四角い覆いに見えるので、文字の形に縁取る。 */
+.support {
+  display: inline-flex; align-items: center; min-height: 44px; margin-top: 16px; font-size: 14px; text-underline-offset: 0.2em;
+  text-shadow:
+    1.5px 0 var(--sun), -1.5px 0 var(--sun), 0 1.5px var(--sun), 0 -1.5px var(--sun),
+    1px 1px var(--sun), -1px 1px var(--sun), 1px -1px var(--sun), -1px -1px var(--sun);
+}
 
 .no-3d #stage { display: none; }
 .no-3d .hero { min-height: 68svh; }
