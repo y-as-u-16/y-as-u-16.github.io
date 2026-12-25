@@ -68,7 +68,7 @@ export const apps: readonly AppEntry[] = [
   },
 ]
 
-export const labels = { store: 'App Store で見る', soon: '近日公開', form: 'フォームで問い合わせる', x: 'X で話しかける', skip: '本文へ移動' } as const
+export const labels = { store: 'App Store で見る', soon: '近日公開', form: 'フォームで問い合わせる', x: 'X で話しかける', support: 'サポート・プライバシー', skip: '本文へ移動' } as const
 
 export const team = {
   headline: ['ひとりでも、', 'チームでも。'],

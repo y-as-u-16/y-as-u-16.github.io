@@ -87,6 +87,7 @@ footer h2 { margin-bottom: 24px; font-size: clamp(56px, min(9.4vw, 16.5svh), 180
 .actions .cta { margin-top: 0; }
 /* 弾んだ物が後ろに来ても、文字が読めるように塗る。 */
 .actions .cta.sub { background: var(--sun); }
+.support { display: inline-flex; align-items: center; min-height: 44px; margin-top: 16px; background: var(--sun); font-size: 14px; text-underline-offset: 0.2em; }
 
 .no-3d #stage { display: none; }
 .no-3d .hero { min-height: 68svh; }
@@ -121,6 +122,9 @@ footer h2 { margin-bottom: 24px; font-size: clamp(56px, min(9.4vw, 16.5svh), 180
 /* 物の山が、文章とボタンに重ならない高さを空ける。 */
 @media (max-aspect-ratio: 1/1) {
   html:not(.no-3d) footer { padding-bottom: 36svh; }
+}
+@media (min-aspect-ratio: 1/1) {
+  html:not(.no-3d) footer { padding-bottom: 38svh; }
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 640px) {
   html:not(.no-3d) footer { padding-bottom: 44svh; }
