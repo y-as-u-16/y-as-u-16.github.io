@@ -1,20 +1,25 @@
 ---
 import { Font } from 'astro:assets'
 import { site } from '../data/content'
-import { documentLabels } from '../data/documents'
+import { documentLabels, englishLabels } from '../data/documents'
+import type { Language } from '../data/policies/types'
 import '../styles/document.css'
 
 interface Props {
   title: string
   description: string
+  language?: Language
+  /** 同じ内容の各言語のページ。検索エンジンに対応を伝える。 */
+  translations?: readonly { language: Language; path: string }[]
 }
-const { title, description } = Astro.props
+const { title, description, language = 'ja', translations = [] } = Astro.props
+const labels = language === 'en' ? englishLabels : documentLabels
 const canonical = new URL(Astro.url.pathname, Astro.site)
 const pageTitle = `${title} | ${site.handle}`
 ---
 
 <!doctype html>
-<html lang="ja">
+<html lang={language}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -22,6 +27,7 @@ const pageTitle = `${title} | ${site.handle}`
     <meta name="description" content={description} />
     <meta name="theme-color" content="#ffc91f" />
     <link rel="canonical" href={canonical} />
+    {translations.map(({ language: code, path }) => <link rel="alternate" hreflang={code} href={new URL(path, Astro.site)} />)}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={pageTitle} />
@@ -33,8 +39,8 @@ const pageTitle = `${title} | ${site.handle}`
   </head>
   <body>
     <header>
-      <a href="/" aria-label={`${site.handle} ${documentLabels.home}`}>{site.handle}</a>
-      <nav><a href="/support/">{documentLabels.support}</a></nav>
+      <a href="/" aria-label={`${site.handle} ${labels.home}`}>{site.handle}</a>
+      <nav><a href="/support/">{labels.support}</a></nav>
     </header>
     <main>
       <slot />
