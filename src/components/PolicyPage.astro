@@ -1,0 +1,26 @@
+---
+import { documentLabels, englishLabels, languageNames, languagesOf, localizedPolicy, privacyPath } from '../data/documents'
+import type { Language, PrivacyPolicy } from '../data/policies/types'
+import DocumentPage from '../layouts/DocumentPage.astro'
+import DocumentSections from './DocumentSections.astro'
+
+interface Props {
+  policy: PrivacyPolicy
+  language: Language
+}
+const { policy, language } = Astro.props
+const labels = language === 'en' ? englishLabels : documentLabels
+const { appName, lead, effectiveDate, sections } = localizedPolicy(policy, language)
+const languages = languagesOf(policy)
+const translations = languages.length > 1 ? languages.map((code) => ({ language: code, path: privacyPath(policy, code) })) : []
+---
+
+<DocumentPage title={`${appName} ${labels.privacy}`} description={lead} language={language} translations={translations}>
+  <h1><span class="app-name">{appName}</span> {labels.privacy}</h1>
+  <p class="date">{labels.effective}: {effectiveDate}</p>
+  {translations.filter((translation) => translation.language !== language).map(({ language: code, path }) => (
+    <p class="translation"><a href={path} lang={code} hreflang={code}>{languageNames[code]}</a></p>
+  ))}
+  <p class="lead">{lead}</p>
+  <DocumentSections sections={sections} />
+</DocumentPage>

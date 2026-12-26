@@ -16,8 +16,12 @@ npm run dev
 ## 直すところ
 
 - トップページの文章: `src/data/content.ts`
-- サポートとプライバシーポリシーの文章: `src/data/documents.ts`（アプリを増やすときは `privacyPolicies` に足す。`slug` は App Store に登録する URL になるので、公開後は変えない）
-- Web フォントは上の2つにある文字だけを読み込むので、画面に出す文章は必ずどちらかに書く
+- サポートの文章: `src/data/documents.ts`
+- プライバシーポリシーの文章: `src/data/policies/`（アプリごとに1ファイル。全アプリ共通の項目は `common.ts`）
+  - アプリを増やすときは、ファイルを足して `documents.ts` の `privacyPolicies`・`scripts/check-size.mjs` の必要なページ・`tests/documents.test.ts` の URL の一覧に加える。`english` を書くと、英語のページ `/privacy/<slug>/en/` もできる
+  - `slug` は App Store に登録する URL になるので、公開後は変えない
+  - 日本語を直したら、英語と施行日も直す。`common.ts` を直したら、全アプリの施行日を直す
+- Web フォントは上の3つにある文字だけを読み込むので、画面に出す文章は必ずどれかに書く
 - アプリの画像: `src/assets/apps/`
 - 3D: `src/scripts/three/`
 

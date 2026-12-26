@@ -10,7 +10,9 @@ const OUTPUT = 'dist'
 // 検索や SNS のためのファイルで、ページを開いた人の端末には届かない。
 const NOT_LOADED = new Set(['og.png', 'app-ads.txt'])
 // サポートとポリシーの URL は App Store に登録するので、消えると審査や利用者の問い合わせに響く。
-const REQUIRED_PAGES = ['index.html', 'support/index.html', 'privacy/subslife/index.html']
+const JAPANESE_PAGES = ['index.html', 'support/index.html', 'privacy/subslife/index.html', 'privacy/basematch/index.html', 'privacy/cookory/index.html']
+const ENGLISH_PAGES = ['privacy/basematch/en/index.html', 'privacy/cookory/en/index.html']
+const REQUIRED_PAGES = [...JAPANESE_PAGES, ...ENGLISH_PAGES]
 const COMPRESSIBLE = /\.(html|css|js|svg)$/
 
 if (!existsSync(OUTPUT)) {
@@ -30,6 +32,13 @@ const missingTypes = ['.js', '.woff2'].filter((extension) => !files.some(({ name
 const missing = [...missingPages, ...missingTypes]
 if (missing.length > 0) {
   console.error(`必要なファイルが dist にありません: ${missing.join(', ')}`)
+  process.exit(1)
+}
+
+const hasLanguage = (language) => (page) => readFileSync(join(OUTPUT, page), 'utf8').includes(`<html lang="${language}"`)
+const wrongLanguage = [...JAPANESE_PAGES.filter((page) => !hasLanguage('ja')(page)), ...ENGLISH_PAGES.filter((page) => !hasLanguage('en')(page))]
+if (wrongLanguage.length > 0) {
+  console.error(`html の lang が違います: ${wrongLanguage.join(', ')}`)
   process.exit(1)
 }
 
