@@ -5,17 +5,32 @@ const desktop: PileArea = { halfWidth: 5, height: 6.3, isWide: true, amount: 1 }
 const phone: PileArea = { halfWidth: 1.46, height: 6.3, isWide: false, amount: 1 }
 
 describe('planDrops', () => {
-  test('最初に大きなボールを落とす', () => {
-    const [first, ...rest] = planDrops(desktop)
+  test.each([desktop, phone])('最初に大きな四角・三角・丸を落とす', (area) => {
+    const drops = planDrops(area)
+    const leads = drops.slice(0, 3)
+    const rest = drops.slice(3)
 
-    expect(first?.kind).toBe('ball')
-    expect(rest.every(({ at, scale }) => at > first!.at && scale < first!.scale)).toBe(true)
+    expect(leads.map(({ kind }) => kind)).toEqual(['cube', 'prism', 'orb'])
+    expect(leads.every(({ isLead }) => isLead)).toBe(true)
+    for (const lead of leads) {
+      const small = rest.filter(({ kind }) => kind === lead.kind)
+      expect(small.length).toBeGreaterThan(0)
+      expect(small.every(({ at, scale, isLead }) => !isLead && at > lead.at && scale < lead.scale)).toBe(true)
+    }
   })
 
-  test('4種類すべてを、落ちる時刻の順に並べる', () => {
+  test.each([desktop, phone])('野球ボールは、ほかのアプリの小物より少ない', (area) => {
+    const kinds = planDrops(area).map(({ kind }) => kind)
+    const countOf = (wanted: string) => kinds.filter((kind) => kind === wanted).length
+
+    expect(countOf('ball')).toBeGreaterThan(0)
+    expect(['book', 'coin', 'dumbbell'].every((kind) => countOf(kind) > countOf('ball'))).toBe(true)
+  })
+
+  test('7種類すべてを、落ちる時刻の順に並べる', () => {
     const drops = planDrops(desktop)
 
-    expect(new Set(drops.map(({ kind }) => kind))).toEqual(new Set(['ball', 'book', 'coin', 'dumbbell']))
+    expect(new Set(drops.map(({ kind }) => kind))).toEqual(new Set(['cube', 'prism', 'orb', 'ball', 'book', 'coin', 'dumbbell']))
     expect(drops.map(({ at }) => at)).toEqual(drops.map(({ at }) => at).toSorted((a, b) => a - b))
   })
 

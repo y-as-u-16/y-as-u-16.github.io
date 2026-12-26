@@ -41,6 +41,35 @@ const steps = (count: number, detail: number): number => Math.max(6, Math.round(
 const roundedBox = (w: number, h: number, d: number, radius: number, detail: number): RoundedBoxGeometry =>
   new RoundedBoxGeometry(w, h, d, detail < 1 ? 2 : 5, radius)
 
+// 色は並べるときに1つずつ付けるので、ここでは白にしておく。
+const paint = (): THREE.MeshStandardMaterial => material('#ffffff', 0.5)
+
+export const createCube: ModelFactory = (detail = 1) => new THREE.Group().add(mesh(roundedBox(2, 2, 2, 0.18, detail), paint()))
+
+export const createOrb: ModelFactory = (detail = 1) =>
+  new THREE.Group().add(mesh(new THREE.SphereGeometry(1, steps(64, detail), steps(48, detail)), paint()))
+
+export const PRISM = { radius: 1.4, depth: 1.5 } as const
+
+export const createPrism: ModelFactory = (detail = 1) => {
+  const corner = 0.1
+  const bevel = 0.08
+  const reach = PRISM.radius - 2 * (corner + bevel)
+  const triangle = [-5, -1, 3].reduce((shape, sixth) => {
+    const angle = (sixth * Math.PI) / 6
+    return shape.absarc(Math.cos(angle) * reach, Math.sin(angle) * reach, corner, angle - Math.PI / 3, angle + Math.PI / 3)
+  }, new THREE.Shape())
+  const depth = PRISM.depth - bevel * 2
+  const geometry = new THREE.ExtrudeGeometry(triangle, {
+    depth,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: steps(6, detail) / 2,
+    curveSegments: steps(12, detail),
+  })
+  return new THREE.Group().add(mesh(geometry.translate(0, 0, -depth / 2), paint()))
+}
+
 export const createBall: ModelFactory = (detail = 1) => {
   const radius = 1.25
   const a = 0.72
