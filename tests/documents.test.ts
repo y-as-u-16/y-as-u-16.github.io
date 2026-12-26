@@ -24,6 +24,8 @@ describe('documents', () => {
     '/privacy/basematch/en/',
     '/privacy/cookory/',
     '/privacy/cookory/en/',
+    '/privacy/liftra/',
+    '/privacy/liftra/en/',
   ])('App Store に登録するポリシーの URL %s がある', (path) => {
     expect(pages.map((page) => page.path)).toContain(path)
   })

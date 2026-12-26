@@ -10,8 +10,8 @@ const OUTPUT = 'dist'
 // 検索や SNS のためのファイルで、ページを開いた人の端末には届かない。
 const NOT_LOADED = new Set(['og.png', 'app-ads.txt'])
 // サポートとポリシーの URL は App Store に登録するので、消えると審査や利用者の問い合わせに響く。
-const JAPANESE_PAGES = ['index.html', 'support/index.html', 'privacy/subslife/index.html', 'privacy/basematch/index.html', 'privacy/cookory/index.html']
-const ENGLISH_PAGES = ['privacy/basematch/en/index.html', 'privacy/cookory/en/index.html']
+const JAPANESE_PAGES = ['index.html', 'support/index.html', 'privacy/subslife/index.html', 'privacy/basematch/index.html', 'privacy/cookory/index.html', 'privacy/liftra/index.html']
+const ENGLISH_PAGES = ['privacy/basematch/en/index.html', 'privacy/cookory/en/index.html', 'privacy/liftra/en/index.html']
 const REQUIRED_PAGES = [...JAPANESE_PAGES, ...ENGLISH_PAGES]
 const COMPRESSIBLE = /\.(html|css|js|svg)$/
 

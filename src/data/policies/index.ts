@@ -2,10 +2,11 @@ import { apps } from '../apps'
 import { basematch } from './basematch'
 import { commonSections } from './common'
 import { cookory } from './cookory'
+import { liftra } from './liftra'
 import { subslife } from './subslife'
 import type { Language, LocalizedPolicy, PrivacyPolicy } from './types'
 
-export const privacyPolicies: readonly PrivacyPolicy[] = [basematch, cookory, subslife]
+export const privacyPolicies: readonly PrivacyPolicy[] = [basematch, cookory, subslife, liftra]
 
 export const appNameOf = ({ appId }: PrivacyPolicy): string => {
   const app = apps.find(({ id }) => id === appId)

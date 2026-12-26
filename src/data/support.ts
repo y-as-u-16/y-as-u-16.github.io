@@ -7,7 +7,7 @@ export const support = {
     {
       heading: 'アプリについて書いてほしいこと',
       items: ['アプリの名前', '困っていること、起きたこと', 'iPhone の機種と iOS のバージョン'],
-      note: 'X の投稿は誰でも見られます。金額や個人情報が写った画面は載せないでください。',
+      note: 'X の投稿は誰でも見られます。金額、体重、個人情報などが写った画面は載せないでください。',
     },
   ] satisfies readonly DocumentSection[],
 } as const
