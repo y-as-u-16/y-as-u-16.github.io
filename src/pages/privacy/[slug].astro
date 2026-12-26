@@ -1,20 +1,13 @@
 ---
-import DocumentSections from '../../components/DocumentSections.astro'
-import { appNameOf, documentLabels, privacyPolicies, sectionsOf, type PrivacyPolicy } from '../../data/documents'
-import DocumentPage from '../../layouts/DocumentPage.astro'
+import PolicyPage from '../../components/PolicyPage.astro'
+import { privacyPolicies } from '../../data/documents'
+import type { PrivacyPolicy } from '../../data/policies/types'
 
 export const getStaticPaths = () => privacyPolicies.map((policy) => ({ params: { slug: policy.slug }, props: { policy } }))
 
 interface Props {
   policy: PrivacyPolicy
 }
-const { policy } = Astro.props
-const appName = appNameOf(policy)
 ---
 
-<DocumentPage title={`${appName} ${documentLabels.privacy}`} description={policy.lead}>
-  <h1><span class="app-name">{appName}</span> {documentLabels.privacy}</h1>
-  <p class="date">{documentLabels.effective}: {policy.effectiveDate}</p>
-  <p class="lead">{policy.lead}</p>
-  <DocumentSections sections={sectionsOf(policy)} />
-</DocumentPage>
+<PolicyPage policy={Astro.props.policy} language="ja" />

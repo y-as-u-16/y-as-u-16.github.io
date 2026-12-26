@@ -1,0 +1,14 @@
+---
+import PolicyPage from '../../../components/PolicyPage.astro'
+import { languagesOf, privacyPolicies } from '../../../data/documents'
+import type { PrivacyPolicy } from '../../../data/policies/types'
+
+export const getStaticPaths = () =>
+  privacyPolicies.filter((policy) => languagesOf(policy).includes('en')).map((policy) => ({ params: { slug: policy.slug }, props: { policy } }))
+
+interface Props {
+  policy: PrivacyPolicy
+}
+---
+
+<PolicyPage policy={Astro.props.policy} language="en" />
