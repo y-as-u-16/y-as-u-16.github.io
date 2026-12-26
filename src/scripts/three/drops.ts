@@ -27,7 +27,7 @@ const mix: readonly { kind: DropKind; share: number; min: number; max: number }[
   { kind: 'orb', share: 9, min: 0.3, max: 0.4 },
   { kind: 'dumbbell', share: 18, min: 0.4, max: 0.52 },
 ]
-// ファビコンと同じ、四角・三角・丸の並び。間を詰めると、落ちる途中でぶつかって三角が倒れる。
+// ファビコンと同じ、四角・三角・丸の並び。間を詰めると、落ちる途中でぶつかって床まで届かない。
 const leads: readonly { kind: DropKind; at: number; scale: number; offset: number }[] = [
   { kind: 'cube', at: 0.12, scale: 0.8, offset: -0.95 },
   { kind: 'prism', at: 0.2, scale: 0.92, offset: 1.15 },

@@ -116,6 +116,24 @@ describe('createPile', () => {
     expect(pile.group.children.flatMap(placedItems)).toEqual(all)
   })
 
+  test('つついて跳ねても、大きな三角は傾かない', () => {
+    const pile = createPile(() => {})
+    const run = (seconds: number) => {
+      for (let i = 0; i < seconds * 60; i++) pile.update(1 / 60, null)
+    }
+    const prism = () => firstOf(pile.group.getObjectByName('prism')).matrix
+    pile.reset(tiltProneArea)
+    run(9)
+    const resting = prism()
+    pile.burst({ x: 0.8, y: 0.2 })
+    run(0.2)
+    const bounced = prism()
+    run(6)
+
+    expect(bounced.equals(resting)).toBe(false)
+    for (const matrix of [bounced, prism()]) expect(new THREE.Vector3(0, 1, 0).transformDirection(matrix).y).toBeGreaterThan(0.99)
+  })
+
   test('画面で動かすと落ちてきて、やがて止まり、つつくと動き出す', () => {
     const pile = createPile(() => {})
     const run = (seconds: number) => {
