@@ -1,12 +1,18 @@
 import * as THREE from 'three'
 import { describe, expect, test } from 'vitest'
-import type { PileArea } from '../src/scripts/three/drops'
+import type { DropKind, PileArea } from '../src/scripts/three/drops'
 import { createPile } from '../src/scripts/three/pile'
 
 const BALL_RADIUS = 1.25
+const ORB_RADIUS = 1
+const CUBE_HALF = 1
+// 大きな積み木が回れる作りだと、三角が大きく傾く広さ。
+const tiltProneArea: PileArea = { halfWidth: 1.71, height: 6.31, isWide: false, amount: 1 }
+const LEAD_FRONT_DIRECTION = new THREE.Vector3(Math.sin(-0.2), 0, Math.cos(-0.2))
 const areas: PileArea[] = [
   { halfWidth: 5.28, height: 6.31, isWide: true, amount: 1 },
   { halfWidth: 5.28, height: 6.31, isWide: true, amount: 0.62 },
+  { halfWidth: 3.2, height: 6.31, isWide: true, amount: 1 },
   { halfWidth: 1.46, height: 6.31, isWide: false, amount: 1 },
 ]
 
@@ -24,37 +30,108 @@ const placedItems = (mesh: THREE.Object3D | undefined): Placed[] => {
   })
 }
 
+const firstOf = (mesh: THREE.Object3D | undefined): { matrix: THREE.Matrix4; geometry: THREE.BufferGeometry } => {
+  if (!(mesh instanceof THREE.InstancedMesh)) throw new Error('山の部品がありません')
+  const matrix = new THREE.Matrix4()
+  mesh.getMatrixAt(0, matrix)
+  return { matrix, geometry: mesh.geometry.clone() }
+}
+
 const settledPile = (area: PileArea) => {
   const pile = createPile(() => {})
   pile.settle(area)
-  const [balls, books, coins, dumbbells] = pile.group.children.map(placedItems)
-  return { pile, balls: balls!, books: books!, coins: coins!, dumbbells: dumbbells! }
+  return { pile, itemsOf: (kind: DropKind) => placedItems(pile.group.getObjectByName(kind)), all: pile.group.children.flatMap(placedItems) }
 }
+
+const deepestSink = (rounds: Placed[], radius: number, others: Placed[], reach = 0): number =>
+  Math.max(...rounds.flatMap((round) => others.map((other) => radius * round.scale + reach * other.scale - round.position.distanceTo(other.position))))
 
 describe('createPile', () => {
   test.each(areas)('コインと本がボールにめり込まない: 幅 $halfWidth 量 $amount', (area) => {
-    const { balls, books, coins } = settledPile(area)
+    const { itemsOf } = settledPile(area)
+    const [balls, books, coins] = [itemsOf('ball'), itemsOf('book'), itemsOf('coin')]
 
     expect(Math.min(balls.length, books.length, coins.length)).toBeGreaterThan(0)
-    const sinks = balls.flatMap((ball) => [...books, ...coins].map((item) => BALL_RADIUS * ball.scale - ball.position.distanceTo(item.position)))
-    expect(Math.max(...sinks)).toBeLessThan(0)
+    expect(deepestSink(balls, BALL_RADIUS, [...books, ...coins])).toBeLessThan(0)
+  })
+
+  test.each(areas)('四角・本・コインが、丸い積み木にめり込まない: 幅 $halfWidth 量 $amount', (area) => {
+    const { itemsOf } = settledPile(area)
+    const orbs = itemsOf('orb')
+
+    expect(orbs.length).toBeGreaterThan(0)
+    expect(deepestSink(orbs, ORB_RADIUS, itemsOf('cube'), CUBE_HALF)).toBeLessThan(0.05)
+    expect(deepestSink(orbs, ORB_RADIUS, [...itemsOf('book'), ...itemsOf('coin')])).toBeLessThan(0)
+  })
+
+  test.each([...areas, tiltProneArea])('大きな四角と三角は正面を向いて床に立ち、丸は四角の上に乗る: 幅 $halfWidth 量 $amount', (area) => {
+    const { pile, itemsOf } = settledPile(area)
+
+    for (const kind of ['cube', 'prism'] as const) {
+      const { matrix, geometry } = firstOf(pile.group.getObjectByName(kind))
+      const { min, max } = new THREE.Box3().setFromBufferAttribute(geometry.applyMatrix4(matrix).getAttribute('position') as THREE.BufferAttribute)
+      const front = new THREE.Vector3(0, 0, 1).transformDirection(matrix)
+
+      expect(Math.abs(min.y)).toBeLessThan(0.015)
+      expect(Math.max(-min.x, max.x)).toBeLessThan(area.halfWidth)
+      expect(front.angleTo(LEAD_FRONT_DIRECTION)).toBeLessThan(0.01)
+    }
+    const [cube] = itemsOf('cube')
+    const [orb] = itemsOf('orb')
+    expect(orb!.position.y).toBeGreaterThan(cube!.position.y + cube!.scale * CUBE_HALF)
+    const apex = new THREE.Vector3(0, 1, 0).transformDirection(firstOf(pile.group.getObjectByName('prism')).matrix)
+    expect(apex.y).toBeGreaterThan(0.99)
+  })
+
+  test('最初の積み木が床に着くときに、1回だけ知らせる', () => {
+    const slams: number[] = []
+    const heights: number[] = []
+    const pile = createPile((x) => slams.push(x))
+    pile.reset(areas[0]!)
+    for (let i = 0; i < 180; i++) {
+      const known = slams.length
+      pile.update(1 / 60, null)
+      if (slams.length === known) continue
+      const [cube] = placedItems(pile.group.getObjectByName('cube'))
+      heights.push(cube!.position.y - cube!.scale * CUBE_HALF)
+    }
+
+    expect(slams).toHaveLength(1)
+    expect(slams[0]).toBeGreaterThan(0)
+    expect(heights[0]).toBeLessThan(0.25)
   })
 
   test.each(areas)('床と左右の壁の内側に収まる: 幅 $halfWidth 量 $amount', (area) => {
-    const { balls, books, coins, dumbbells } = settledPile(area)
+    const { all } = settledPile(area)
 
-    const all = [...balls, ...books, ...coins, ...dumbbells]
     expect(all.length).toBeGreaterThan(10)
     expect(all.every(({ position }) => position.y > 0 && Math.abs(position.x) < area.halfWidth)).toBe(true)
   })
 
   test('同じ広さでもう一度呼ぶと、同じ山を再現する', () => {
-    const { pile, ...first } = settledPile(areas[0]!)
+    const { pile, all } = settledPile(areas[0]!)
     pile.settle(areas[1]!)
     pile.settle(areas[0]!)
 
-    const [balls, books, coins, dumbbells] = pile.group.children.map(placedItems)
-    expect({ balls, books, coins, dumbbells }).toEqual(first)
+    expect(pile.group.children.flatMap(placedItems)).toEqual(all)
+  })
+
+  test('つついて跳ねても、大きな三角は傾かない', () => {
+    const pile = createPile(() => {})
+    const run = (seconds: number) => {
+      for (let i = 0; i < seconds * 60; i++) pile.update(1 / 60, null)
+    }
+    const prism = () => firstOf(pile.group.getObjectByName('prism')).matrix
+    pile.reset(tiltProneArea)
+    run(9)
+    const resting = prism()
+    pile.burst({ x: 0.8, y: 0.2 })
+    run(0.2)
+    const bounced = prism()
+    run(6)
+
+    expect(bounced.equals(resting)).toBe(false)
+    for (const matrix of [bounced, prism()]) expect(new THREE.Vector3(0, 1, 0).transformDirection(matrix).y).toBeGreaterThan(0.99)
   })
 
   test('画面で動かすと落ちてきて、やがて止まり、つつくと動き出す', () => {
@@ -62,7 +139,7 @@ describe('createPile', () => {
     const run = (seconds: number) => {
       for (let i = 0; i < seconds * 60; i++) pile.update(1 / 60, null)
     }
-    pile.reset(areas[2]!)
+    pile.reset(areas.at(-1)!)
     run(1)
     const falling = pile.group.children.flatMap(placedItems)
     run(9)

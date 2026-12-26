@@ -40,7 +40,7 @@ nav a { min-width: 24px; justify-content: center; }
 
 section, footer { position: relative; }
 
-.hero { --lead: clamp(16px, 1.6vw, 25px); --lead-width: calc(23 * var(--lead)); min-height: 100svh; padding: clamp(72px, 10svh, 96px) var(--gutter) 0; background: var(--sun); overflow: clip; -webkit-user-select: none; user-select: none; }
+.hero { --lead: clamp(16px, 1.6vw, 25px); --lead-width: calc(24 * var(--lead)); min-height: 100svh; padding: clamp(72px, 10svh, 96px) var(--gutter) 0; background: var(--sun); overflow: clip; -webkit-user-select: none; user-select: none; }
 /* 見出しの幅は文字の約 3.3 倍。右の説明文（--lead-width）に重ならない大きさに抑える。 */
 .hero h1 { margin-left: -0.05em; font-size: min(21vw, 23.5svh, max(36px, (100vw - 2 * var(--gutter) - var(--lead-width)) / 3.3)); line-height: 1.08; white-space: nowrap; }
 .hero p { position: absolute; top: clamp(96px, 14svh, 136px); right: var(--gutter); font-size: var(--lead); }

@@ -1,7 +1,7 @@
 import { Body, Box, Cylinder, Plane, Quaternion, SAPBroadphase, Sphere, Vec3, World, type Shape } from 'cannon-es'
 import * as THREE from 'three'
 import { planDrops, type Drop, type DropKind, type PileArea } from './drops'
-import { bake, createBall, createBook, createCoin, createDumbbell, type ModelFactory } from './models'
+import { bake, createBall, createBook, createCoin, createCube, createDumbbell, createOrb, createPrism, PRISM, type ModelFactory } from './models'
 
 type Collider = [shape: Shape, offset?: Vec3, orientation?: Quaternion]
 interface Point {
@@ -12,7 +12,9 @@ interface Point {
 const turned = (x: number, y: number, z: number, angle: number): Quaternion => new Quaternion().setFromAxisAngle(new Vec3(x, y, z), angle)
 const FACE_FRONT = turned(1, 0, 0, Math.PI / 2)
 const FACE_SIDE = turned(0, 0, 1, Math.PI / 2)
+const APEX_UP = turned(1, 0, 0, -Math.PI / 2)
 const CYLINDER_SIDES = 10
+const PRISM_SIDES = 3
 
 interface Kind {
   create: ModelFactory
@@ -21,12 +23,27 @@ interface Kind {
   colliders: (scale: number) => Collider[]
 }
 
+const BLUE = '#2349e0'
+const GREEN = '#1f9e63'
+const PINK = '#ff8fab'
+const RED = '#ff5a36'
+const WHITE = '#ffffff'
+
+/** 小物を足すときは、models.ts に形を作り、ここと drops.ts の DropKind・mix に1つずつ加える。 */
 const kinds: Record<DropKind, Kind> = {
+  cube: { create: createCube, surface: { roughness: 0.5 }, tints: [BLUE, WHITE, RED], colliders: (s) => [[new Box(new Vec3(s, s, s))]] },
+  prism: {
+    create: createPrism,
+    surface: { roughness: 0.5 },
+    tints: [GREEN, PINK, BLUE],
+    colliders: (s) => [[new Cylinder(PRISM.radius * s, PRISM.radius * s, PRISM.depth * s, PRISM_SIDES), new Vec3(), APEX_UP]],
+  },
+  orb: { create: createOrb, surface: { roughness: 0.5 }, tints: [PINK, BLUE, WHITE], colliders: (s) => [[new Sphere(s)]] },
   ball: { create: createBall, surface: { roughness: 0.65 }, colliders: (s) => [[new Sphere(1.25 * s)]] },
   book: {
     create: createBook,
     surface: { roughness: 0.6 },
-    tints: ['#ffffff', '#ff9d78', '#ffffff', '#ffd9a0'],
+    tints: [WHITE, '#ff9d78', WHITE, '#ffd9a0'],
     colliders: (s) => [[new Box(new Vec3(s, 1.25 * s, 0.3 * s))]],
   },
   coin: {
@@ -50,7 +67,8 @@ const HAND_RADIUS = 0.62
 const HAND_PARKED_Y = -50
 const HAND_MAX_SPEED = 22
 const BURST_RADIUS = 2.6
-const FIRST_BALL_FLOOR = 1.35
+const SLAM_GAP = 0.2
+const LEAD_TURN = -0.2
 const REST_AFTER = 5
 const SETTLE_STEPS = 660
 const CAPACITY = 64
@@ -79,15 +97,17 @@ export interface Pile {
   wake: () => void
 }
 
-function createKindMesh({ create, surface }: Kind): THREE.InstancedMesh {
+function createKindMesh(kind: DropKind): THREE.InstancedMesh {
+  const { create, surface } = kinds[kind]
   const surfaceMaterial = surface.clearcoat
     ? new THREE.MeshPhysicalMaterial({ vertexColors: true, ...surface })
     : new THREE.MeshStandardMaterial({ vertexColors: true, ...surface })
   const instanced = new THREE.InstancedMesh(bake(create, DETAIL), surfaceMaterial, CAPACITY)
+  instanced.name = kind
   instanced.castShadow = instanced.receiveShadow = true
   instanced.frustumCulled = false
   // 色の有無でシェーダーが変わる。最初から付けておかないと、落下の最中に作り直しで引っかかる。
-  instanced.setColorAt(0, new THREE.Color('#ffffff'))
+  instanced.setColorAt(0, new THREE.Color(WHITE))
   instanced.count = 0
   return instanced
 }
@@ -108,12 +128,8 @@ function restoreMesh(mesh: THREE.InstancedMesh, { count, matrices, colors }: Sna
 }
 
 export function createPile(onSlam: (x: number) => void): Pile {
-  const meshes: Record<DropKind, THREE.InstancedMesh> = {
-    ball: createKindMesh(kinds.ball),
-    book: createKindMesh(kinds.book),
-    coin: createKindMesh(kinds.coin),
-    dumbbell: createKindMesh(kinds.dumbbell),
-  }
+  const kindNames = Object.keys(kinds) as DropKind[]
+  const meshes = Object.fromEntries(kindNames.map((kind) => [kind, createKindMesh(kind)])) as Record<DropKind, THREE.InstancedMesh>
   const all = Object.values(meshes)
   const group = new THREE.Group().add(...all)
 
@@ -139,18 +155,23 @@ export function createPile(onSlam: (x: number) => void): Pile {
     world.addBody(wall)
   }
 
-  function spawn({ kind, scale, x, y, z, speed }: Drop): void {
+  function spawn({ kind, scale, x, y, z, speed, isLead = false }: Drop): void {
     const spin = items.length * 2.4
-    const body = new Body({ mass: scale ** 3 * 10, linearDamping: 0.05, angularDamping: 0.25 })
+    const body = new Body({ mass: scale ** 3 * 10, linearDamping: 0.05, angularDamping: 0.25, fixedRotation: isLead })
     for (const collider of kinds[kind].colliders(scale)) body.addShape(...collider)
     body.position.set(x, y, z)
     body.velocity.set(0, -speed, 0)
     body.quaternion.setFromEuler(spin, spin * 1.7, spin * 0.6)
     body.angularVelocity.set(Math.sin(spin) * 4, Math.cos(spin) * 3, Math.sin(spin * 2) * 4)
+    if (isLead) {
+      // 傾くと四角・三角に見えなくなるので、回さずに正面を向けておく。
+      body.quaternion.setFromEuler(0, LEAD_TURN, 0)
+      body.angularVelocity.setZero()
+    }
     world.addBody(body)
     const target = meshes[kind]
     const index = target.count++
-    const tints = kinds[kind].tints ?? ['#ffffff']
+    const tints = kinds[kind].tints ?? [WHITE]
     target.setColorAt(index, color.set(tints[index % tints.length]!))
     if (target.instanceColor) target.instanceColor.needsUpdate = true
     items.push({ body, mesh: target, index, scale })
@@ -161,10 +182,10 @@ export function createPile(onSlam: (x: number) => void): Pile {
     restless -= STEP
     while (queue[0] && queue[0].at <= time) spawn(queue.shift()!)
     world.step(STEP)
-    const first = items[0]?.body.position
-    if (!hasSlammed && first && first.y < FIRST_BALL_FLOOR) {
+    const first = items[0]
+    if (!hasSlammed && first && first.body.position.y < first.scale + SLAM_GAP) {
       hasSlammed = true
-      onSlam(first.x)
+      onSlam(first.body.position.x)
     }
   }
 
@@ -258,6 +279,7 @@ export function createPile(onSlam: (x: number) => void): Pile {
         const force = (BURST_RADIUS - distance) * 6
         body.velocity.x += (dx / distance) * force
         body.velocity.y += (dy / distance) * force + force * 0.8
+        if (body.fixedRotation) continue
         body.angularVelocity.x += force * 0.4
         body.angularVelocity.z -= dx * force * 0.4
       }
