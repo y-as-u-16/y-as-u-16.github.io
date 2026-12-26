@@ -6,6 +6,8 @@ import { createPile } from '../src/scripts/three/pile'
 const BALL_RADIUS = 1.25
 const ORB_RADIUS = 1
 const CUBE_HALF = 1
+// 大きな積み木が回れる作りだと、三角が大きく傾く広さ。
+const tiltProneArea: PileArea = { halfWidth: 1.71, height: 6.31, isWide: false, amount: 1 }
 const LEAD_FRONT_DIRECTION = new THREE.Vector3(Math.sin(-0.2), 0, Math.cos(-0.2))
 const areas: PileArea[] = [
   { halfWidth: 5.28, height: 6.31, isWide: true, amount: 1 },
@@ -62,8 +64,8 @@ describe('createPile', () => {
     expect(deepestSink(orbs, ORB_RADIUS, [...itemsOf('book'), ...itemsOf('coin')])).toBeLessThan(0)
   })
 
-  test.each(areas)('大きな四角と三角は、正面を向いて床に立つ: 幅 $halfWidth 量 $amount', (area) => {
-    const { pile } = settledPile(area)
+  test.each([...areas, tiltProneArea])('大きな四角と三角は正面を向いて床に立ち、丸は四角の上に乗る: 幅 $halfWidth 量 $amount', (area) => {
+    const { pile, itemsOf } = settledPile(area)
 
     for (const kind of ['cube', 'prism'] as const) {
       const { matrix, geometry } = firstOf(pile.group.getObjectByName(kind))
@@ -74,6 +76,9 @@ describe('createPile', () => {
       expect(Math.max(-min.x, max.x)).toBeLessThan(area.halfWidth)
       expect(front.angleTo(LEAD_FRONT_DIRECTION)).toBeLessThan(0.01)
     }
+    const [cube] = itemsOf('cube')
+    const [orb] = itemsOf('orb')
+    expect(orb!.position.y).toBeGreaterThan(cube!.position.y + cube!.scale * CUBE_HALF)
     const apex = new THREE.Vector3(0, 1, 0).transformDirection(firstOf(pile.group.getObjectByName('prism')).matrix)
     expect(apex.y).toBeGreaterThan(0.99)
   })

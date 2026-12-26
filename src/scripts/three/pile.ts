@@ -155,19 +155,18 @@ export function createPile(onSlam: (x: number) => void): Pile {
     world.addBody(wall)
   }
 
-  function spawn({ kind, scale, x, y, z, speed, isLead }: Drop): void {
+  function spawn({ kind, scale, x, y, z, speed, isLead = false }: Drop): void {
     const spin = items.length * 2.4
-    const body = new Body({ mass: scale ** 3 * 10, linearDamping: 0.05, angularDamping: 0.25 })
+    const body = new Body({ mass: scale ** 3 * 10, linearDamping: 0.05, angularDamping: 0.25, fixedRotation: isLead })
     for (const collider of kinds[kind].colliders(scale)) body.addShape(...collider)
     body.position.set(x, y, z)
     body.velocity.set(0, -speed, 0)
     body.quaternion.setFromEuler(spin, spin * 1.7, spin * 0.6)
     body.angularVelocity.set(Math.sin(spin) * 4, Math.cos(spin) * 3, Math.sin(spin * 2) * 4)
     if (isLead) {
-      // 形がひと目で分かるよう、正面を向けたまま落とす。
+      // 傾くと四角・三角に見えなくなるので、回さずに正面を向けておく。
       body.quaternion.setFromEuler(0, LEAD_TURN, 0)
       body.angularVelocity.setZero()
-      body.angularFactor.set(0, 0, 1)
     }
     world.addBody(body)
     const target = meshes[kind]
@@ -280,6 +279,7 @@ export function createPile(onSlam: (x: number) => void): Pile {
         const force = (BURST_RADIUS - distance) * 6
         body.velocity.x += (dx / distance) * force
         body.velocity.y += (dy / distance) * force + force * 0.8
+        if (body.fixedRotation) continue
         body.angularVelocity.x += force * 0.4
         body.angularVelocity.z -= dx * force * 0.4
       }
