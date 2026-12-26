@@ -1,5 +1,5 @@
 import { defineConfig, fontProviders } from 'astro/config'
-import { usedGlyphs } from './src/data/content'
+import { homeGlyphs } from './src/data/home'
 import { documentGlyphs } from './src/data/documents'
 
 export default defineConfig({
@@ -12,7 +12,7 @@ export default defineConfig({
       weights: [600, 900],
       styles: ['normal'],
       fallbacks: ['Hiragino Sans', 'sans-serif'],
-      options: { experimental: { glyphs: [usedGlyphs()] } },
+      options: { experimental: { glyphs: [homeGlyphs()] } },
     },
     {
       provider: fontProviders.google(),

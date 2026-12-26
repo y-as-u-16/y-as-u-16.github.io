@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { material, mesh, type Model } from './models'
+import { material, mesh, type Model } from './shapes'
 
 const COLUMNS = 32
 const ROWS = 24

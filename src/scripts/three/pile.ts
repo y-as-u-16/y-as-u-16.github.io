@@ -1,7 +1,8 @@
 import { Body, Box, Cylinder, Plane, Quaternion, SAPBroadphase, Sphere, Vec3, World, type Shape } from 'cannon-es'
 import * as THREE from 'three'
 import { planDrops, type Drop, type DropKind, type PileArea } from './drops'
-import { bake, createBall, createBook, createCoin, createCube, createDumbbell, createOrb, createPrism, PRISM, type ModelFactory } from './models'
+import { createBall, createBook, createCoin, createCube, createDumbbell, createOrb, createPrism, PRISM } from './props'
+import { bake, type ModelFactory } from './shapes'
 
 type Collider = [shape: Shape, offset?: Vec3, orientation?: Quaternion]
 interface Point {
@@ -29,7 +30,7 @@ const PINK = '#ff8fab'
 const RED = '#ff5a36'
 const WHITE = '#ffffff'
 
-/** 小物を足すときは、models.ts に形を作り、ここと drops.ts の DropKind・mix に1つずつ加える。 */
+/** 小物を足すときは、props.ts に形を作り、ここと drops.ts の DropKind・mix に1つずつ加える。 */
 const kinds: Record<DropKind, Kind> = {
   cube: { create: createCube, surface: { roughness: 0.5 }, tints: [BLUE, WHITE, RED], colliders: (s) => [[new Box(new Vec3(s, s, s))]] },
   prism: {
@@ -87,7 +88,7 @@ interface Snapshot {
   colors: Float32Array
 }
 
-export interface Pile {
+interface Pile {
   group: THREE.Group
   isResting: () => boolean
   reset: (area: PileArea) => void

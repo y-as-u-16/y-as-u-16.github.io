@@ -6,7 +6,7 @@ export const CAMERA_DISTANCE = 11
 const FIELD_OF_VIEW = 32
 export const VIEW_HEIGHT = 2 * Math.tan((FIELD_OF_VIEW * Math.PI) / 360) * CAMERA_DISTANCE
 
-export interface View {
+interface View {
   renderer: THREE.WebGLRenderer
   scene: THREE.Scene
   camera: THREE.PerspectiveCamera

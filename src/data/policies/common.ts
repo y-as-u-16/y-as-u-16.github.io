@@ -1,4 +1,4 @@
-import { site } from '../content'
+import { site } from '../site'
 import type { DocumentSection, Language } from './types'
 
 export const commonSections: Readonly<Record<Language, readonly DocumentSection[]>> = {

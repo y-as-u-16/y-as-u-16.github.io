@@ -8,7 +8,7 @@ interface PointerOptions {
   onPress: () => void
 }
 
-export interface PointerState {
+interface PointerState {
   /** 画面の中央を 0、端を ±1 とした位置。 */
   x: number
   y: number

@@ -1,4 +1,4 @@
-export interface QualityLevel {
+interface QualityLevel {
   pixelRatio: number
   shadows: boolean
 }
