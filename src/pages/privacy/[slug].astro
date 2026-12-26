@@ -1,6 +1,6 @@
 ---
 import PolicyPage from '../../components/PolicyPage.astro'
-import { privacyPolicies } from '../../data/documents'
+import { privacyPolicies } from '../../data/policies'
 import type { PrivacyPolicy } from '../../data/policies/types'
 
 export const getStaticPaths = () => privacyPolicies.map((policy) => ({ params: { slug: policy.slug }, props: { policy } }))

@@ -13,17 +13,36 @@ npm install
 npm run dev
 ```
 
-## 直すところ
+## 構成
 
-- トップページの文章: `src/data/content.ts`
-- サポートの文章: `src/data/documents.ts`
-- プライバシーポリシーの文章: `src/data/policies/`（アプリごとに1ファイル。全アプリ共通の項目は `common.ts`）
-  - アプリを増やすときは、ファイルを足して `documents.ts` の `privacyPolicies`・`scripts/check-size.mjs` の必要なページ・`tests/documents.test.ts` の URL の一覧に加える。`english` を書くと、英語のページ `/privacy/<slug>/en/` もできる
-  - `slug` は App Store に登録する URL になるので、公開後は変えない
-  - 日本語を直したら、英語と施行日も直す。`common.ts` を直したら、全アプリの施行日を直す
-- Web フォントは上の3つにある文字だけを読み込むので、画面に出す文章は必ずどれかに書く
-- アプリの画像: `src/assets/apps/`
-- 3D: `src/scripts/three/`
+| 場所 | 中身 |
+|---|---|
+| `src/pages/` | ページ。ファイルの場所がそのまま URL になる |
+| `src/layouts/` | サポートとプライバシーポリシーの共通の枠 |
+| `src/components/` | ページの部品 |
+| `src/data/` | 画面に出す文章。`site.ts` は全ページ共通、`apps.ts` はアプリ、`home.ts` はトップページ、`support.ts` はサポート、`documents.ts` はサポートとポリシーの見出しやリンクの文言、`policies/` はポリシー |
+| `src/styles/` | `home.css` はトップページ、`document.css` はサポートとポリシー、`tokens.css` は共通の色と余白 |
+| `src/scripts/` | トップページの動き。3D は `three/`（全体の進行は `stage.ts`、アプリごとの場面は `scenes.ts`、最初の画面の山は `pile.ts`） |
+| `src/assets/apps/` | アプリのアイコンと画面の画像 |
+| `public/` | そのまま配るファイル |
+
+画面に出す文章は、必ず `src/data/` に書く。Web フォントは、`homeGlyphs`（`home.ts`）と `documentGlyphs`（`documents.ts`）に渡した文字だけを読み込む。
+
+## アプリを足す
+
+1. `src/data/apps.ts` の `AppId` と `apps` に加える。`storeUrl` を書かないと「近日公開」になる
+2. `src/assets/apps/` に、アイコン `<id>.jpg` と画面の画像 `<id>-screen.png` を置く。画面の画像は、いまある物と同じ縦横比にする（3D のスマホの画面の比が決まっているため）
+3. `src/scripts/three/scenes.ts` の `sceneFactories` に、3D の場面を加える
+4. `src/styles/home.css` に、`#<id>` の背景色を加える。背景が暗いときは、同じ行に `color: var(--paper)`、`apps.ts` に `onDark: true` も書く
+5. `scripts/check-browser.mjs` の `SECTIONS` に `#<id>` を加える
+
+## プライバシーポリシーを足す
+
+1. `src/data/policies/` にアプリのファイルを作り、`index.ts` の `privacyPolicies` に加える。`english` を書くと、英語のページ `/privacy/<slug>/en/` もできる
+2. `scripts/check-size.mjs` の必要なページと、`tests/documents.test.ts` の URL の一覧に加える
+
+- `slug` は App Store に登録する URL になるので、公開後は変えない
+- 日本語を直したら、英語と施行日も直す。全アプリ共通の項目（`common.ts`）を直したら、全アプリの施行日を直す
 
 ## 検査
 

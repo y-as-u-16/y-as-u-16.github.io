@@ -1,28 +1,8 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { material, merge, mesh, type ModelFactory } from './shapes'
 
 const FULL_TURN = Math.PI * 2
-
-export interface Model {
-  root: THREE.Object3D
-  tick: (time: number) => void
-}
-
-export const material = (color: string, roughness = 0.55, metalness = 0): THREE.MeshStandardMaterial =>
-  new THREE.MeshStandardMaterial({ color, roughness, metalness })
-
-export function mesh(geometry: THREE.BufferGeometry, surface: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh {
-  const result = new THREE.Mesh(geometry, surface)
-  result.position.set(x, y, z)
-  return result
-}
-
-export function merge(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
-  const merged = mergeGeometries(parts)
-  if (!merged) throw new Error('形をまとめられません')
-  return merged
-}
 
 class FunctionCurve extends THREE.Curve<THREE.Vector3> {
   constructor(private readonly at: (t: number) => [number, number, number]) {
@@ -33,9 +13,6 @@ class FunctionCurve extends THREE.Curve<THREE.Vector3> {
     return target.set(...this.at(t))
   }
 }
-
-/** detail は丸みの細かさ。たくさん並べる物は 1 より小さくして軽くする。 */
-export type ModelFactory = (detail?: number) => THREE.Group
 
 const steps = (count: number, detail: number): number => Math.max(6, Math.round(count * detail))
 const roundedBox = (w: number, h: number, d: number, radius: number, detail: number): RoundedBoxGeometry =>
@@ -171,63 +148,4 @@ export const createDumbbell: ModelFactory = (detail = 1) => {
   }
   const path = new THREE.CatmullRomCurve3(pulse.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal')
   return group.add(mesh(new THREE.TubeGeometry(path, steps(120, detail), 0.085, steps(16, detail)), material('#ff4d1c', 0.38)))
-}
-
-const HALF_TURN = Math.PI
-
-function roundedRect(width: number, height: number, radius: number): THREE.Shape {
-  const x = width / 2 - radius
-  const y = height / 2 - radius
-  return new THREE.Shape()
-    .absarc(x, -y, radius, -HALF_TURN / 2, 0)
-    .absarc(x, y, radius, 0, HALF_TURN / 2)
-    .absarc(-x, y, radius, HALF_TURN / 2, HALF_TURN)
-    .absarc(-x, -y, radius, HALF_TURN, HALF_TURN * 1.5)
-}
-
-export function createPhone(screenUrl: string, onLoad: (texture: THREE.Texture) => void): THREE.Group {
-  const width = 2.2
-  const height = 4.78
-  const bevel = { bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 4, curveSegments: 16 }
-  const body = mesh(new THREE.ExtrudeGeometry(roundedRect(width + 0.1, height + 0.1, 0.36), { depth: 0.16, ...bevel }), material('#15171a', 0.3, 0.4), 0, 0, -0.2)
-  const glass = new THREE.ShapeGeometry(roundedRect(width, height, 0.3), 16)
-  const position = glass.getAttribute('position')
-  const uv = glass.getAttribute('uv')
-  for (let i = 0; i < position.count; i++) uv.setXY(i, position.getX(i) / width + 0.5, 0.5 - position.getY(i) / height)
-  const texture = new THREE.Texture()
-  // ImageBitmap は上下を反転できないので、uv の側で反転しておく。
-  texture.flipY = false
-  // 画像の展開を裏側で済ませ、スクロールを止めないようにする。
-  new THREE.ImageBitmapLoader().load(
-    screenUrl,
-    (image) => {
-      texture.image = image
-      texture.needsUpdate = true
-      onLoad(texture)
-    },
-    undefined,
-    (error) => console.warn('画面の画像を表示できません', error),
-  )
-  texture.colorSpace = THREE.SRGBColorSpace
-  texture.anisotropy = 8
-  return new THREE.Group().add(body, mesh(glass, new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }), 0, 0, 0.012))
-}
-
-/** 複数の部品を、色を頂点に持たせた1つの形にまとめる。描画回数を減らすため。 */
-export function bake(create: ModelFactory, detail: number): THREE.BufferGeometry {
-  const root = create(detail)
-  root.updateMatrixWorld(true)
-  const parts: THREE.BufferGeometry[] = []
-  root.traverse((part) => {
-    if (!(part instanceof THREE.Mesh) || !(part.material instanceof THREE.MeshStandardMaterial)) return
-    const geometry: THREE.BufferGeometry = part.geometry.index ? part.geometry.toNonIndexed() : part.geometry.clone()
-    geometry.applyMatrix4(part.matrixWorld)
-    geometry.deleteAttribute('uv')
-    const count = geometry.getAttribute('position').count
-    const colors = new Float32Array(count * 3)
-    for (let i = 0; i < count; i++) part.material.color.toArray(colors, i * 3)
-    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3))
-    parts.push(geometry)
-  })
-  return merge(parts)
 }

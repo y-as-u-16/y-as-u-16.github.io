@@ -1,15 +1,20 @@
 import { describe, expect, test } from 'vitest'
-import { apps, site } from '../src/data/content'
+import { apps } from '../src/data/apps'
 import * as documents from '../src/data/documents'
+import * as policies from '../src/data/policies'
+import * as common from '../src/data/site'
+import * as supportPage from '../src/data/support'
 
-const { appNameOf, documentGlyphs, languagesOf, localizedPolicy, privacyPath, privacyPolicies, ...texts } = documents
+const { site } = common
+const { appNameOf, languagesOf, localizedPolicy, privacyPath, privacyPolicies } = policies
+const { documentGlyphs, ...labels } = documents
 const pages = privacyPolicies.flatMap((policy) => languagesOf(policy).map((language) => ({ policy, language, path: privacyPath(policy, language) })))
 const translated = privacyPolicies.filter(({ english }) => english)
 const JAPANESE = /[\u3000-\u30ff\u4e00-\u9fff\uff00-\uffef]/
 
 describe('documents', () => {
   test('問い合わせ先の URL が変わっていない', () => {
-    expect(texts.contactFormUrl).toBe('https://tally.so/r/5X2OvN')
+    expect(site.contactForm.url).toBe('https://tally.so/r/5X2OvN')
     expect(site.xUrl).toBe('https://x.com/egys_16')
   })
 
@@ -68,7 +73,7 @@ describe('documents', () => {
 
   test('文章の文字がフォントにすべて含まれる', () => {
     const glyphs = new Set(documentGlyphs())
-    const shown = JSON.stringify([site, texts, pages.map(({ policy, language }) => localizedPolicy(policy, language))])
+    const shown = JSON.stringify([common, labels, supportPage, policies, pages.map(({ policy, language }) => localizedPolicy(policy, language))])
 
     expect([...shown].filter((letter) => !glyphs.has(letter))).toEqual([])
   })

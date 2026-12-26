@@ -1,11 +1,11 @@
 import * as THREE from 'three'
-import type { SceneId } from '../../data/content'
+import { bounceHeadline } from '../headline'
 import { needsRefill } from './drops'
-import type { Model } from './models'
 import { createPile } from './pile'
 import { trackPointer } from './pointer'
 import { createSlownessMeter, qualityLevels } from './quality'
-import { isSceneId, poseOf, sceneFactories } from './scenes'
+import { isSceneId, poseOf, sceneFactories, type SceneId } from './scenes'
+import type { Model } from './shapes'
 import { CAMERA_DISTANCE, createView, usesSoftwareRenderer, VIEW_HEIGHT } from './view'
 
 const NARROW_WIDTH = 700
@@ -27,22 +27,6 @@ const requireElement = <T extends Element>(selector: string): T => {
   const element = document.querySelector<T>(selector)
   if (!element) throw new Error(`要素がありません: ${selector}`)
   return element
-}
-
-function bounceHeadline(center: number): void {
-  for (const letter of document.querySelectorAll<HTMLElement>('.hero h1 i')) {
-    const { left, width } = letter.getBoundingClientRect()
-    const distance = Math.abs((left + width / 2) / innerWidth - 0.5 - center)
-    letter.animate(
-      [
-        { transform: 'none' },
-        { transform: `translateY(-0.3em) rotate(${distance > 0.3 ? -7 : 6}deg)`, easing: 'cubic-bezier(.4,0,1,1)' },
-        { transform: 'translateY(0.04em) scaleY(0.9)' },
-        { transform: 'none' },
-      ],
-      { duration: 620, delay: distance * 420, easing: 'cubic-bezier(0,.7,.3,1)' },
-    )
-  }
 }
 
 /** 画面全体の 3D を始める。始めたあとで描けなくなったときは onFail を1回呼ぶ。 */

@@ -1,10 +1,15 @@
 import * as THREE from 'three'
-import type { SceneId } from '../../data/content'
+import type { AppId } from '../../data/apps'
+import type { WorkId } from '../../data/home'
 import { createGallery } from './gallery'
-import { bake, createBall, createBook, createCoin, createDumbbell, createPhone, material, mesh, type Model } from './models'
+import { createPhone } from './phone'
+import { createBall, createBook, createCoin, createDumbbell } from './props'
+import { bake, material, mesh, type Model } from './shapes'
 import { createTerrain } from './terrain'
 
-export interface SceneContext {
+export type SceneId = AppId | WorkId
+
+interface SceneContext {
   screenUrl: string
   onLoad: (texture: THREE.Texture) => void
 }
@@ -82,7 +87,7 @@ export const sceneFactories: Record<SceneId, (context: SceneContext) => Model> =
   photo: createGallery,
 }
 
-export interface Pose {
+interface Pose {
   rotation: Triple
   wideX: number
   wideScale: number
