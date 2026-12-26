@@ -6,9 +6,11 @@ import { createPile } from '../src/scripts/three/pile'
 const BALL_RADIUS = 1.25
 const ORB_RADIUS = 1
 const CUBE_HALF = 1
+const LEAD_FRONT_DIRECTION = new THREE.Vector3(Math.sin(-0.2), 0, Math.cos(-0.2))
 const areas: PileArea[] = [
   { halfWidth: 5.28, height: 6.31, isWide: true, amount: 1 },
   { halfWidth: 5.28, height: 6.31, isWide: true, amount: 0.62 },
+  { halfWidth: 3.2, height: 6.31, isWide: true, amount: 1 },
   { halfWidth: 1.46, height: 6.31, isWide: false, amount: 1 },
 ]
 
@@ -24,6 +26,13 @@ const placedItems = (mesh: THREE.Object3D | undefined): Placed[] => {
     mesh.getMatrixAt(i, matrix)
     return { position: new THREE.Vector3().setFromMatrixPosition(matrix), scale: new THREE.Vector3().setFromMatrixScale(matrix).x }
   })
+}
+
+const firstOf = (mesh: THREE.Object3D | undefined): { matrix: THREE.Matrix4; geometry: THREE.BufferGeometry } => {
+  if (!(mesh instanceof THREE.InstancedMesh)) throw new Error('山の部品がありません')
+  const matrix = new THREE.Matrix4()
+  mesh.getMatrixAt(0, matrix)
+  return { matrix, geometry: mesh.geometry.clone() }
 }
 
 const settledPile = (area: PileArea) => {
@@ -44,7 +53,7 @@ describe('createPile', () => {
     expect(deepestSink(balls, BALL_RADIUS, [...books, ...coins])).toBeLessThan(0)
   })
 
-  test.each(areas)('大きな積み木どうしや小物が、丸い積み木にめり込まない: 幅 $halfWidth 量 $amount', (area) => {
+  test.each(areas)('四角・本・コインが、丸い積み木にめり込まない: 幅 $halfWidth 量 $amount', (area) => {
     const { itemsOf } = settledPile(area)
     const orbs = itemsOf('orb')
 
@@ -53,23 +62,29 @@ describe('createPile', () => {
     expect(deepestSink(orbs, ORB_RADIUS, [...itemsOf('book'), ...itemsOf('coin')])).toBeLessThan(0)
   })
 
-  test.each(areas)('大きな四角・三角・丸は、山が落ち着いたあとも床の上にある: 幅 $halfWidth 量 $amount', (area) => {
-    const { itemsOf } = settledPile(area)
+  test.each(areas)('大きな四角と三角は、正面を向いて床に立つ: 幅 $halfWidth 量 $amount', (area) => {
+    const { pile } = settledPile(area)
 
-    for (const kind of ['cube', 'prism', 'orb'] as const) {
-      const lead = itemsOf(kind)[0]!
-      expect(lead.position.y).toBeGreaterThan(lead.scale * 0.6)
+    for (const kind of ['cube', 'prism'] as const) {
+      const { matrix, geometry } = firstOf(pile.group.getObjectByName(kind))
+      const { min, max } = new THREE.Box3().setFromBufferAttribute(geometry.applyMatrix4(matrix).getAttribute('position') as THREE.BufferAttribute)
+      const front = new THREE.Vector3(0, 0, 1).transformDirection(matrix)
+
+      expect(Math.abs(min.y)).toBeLessThan(0.015)
+      expect(Math.max(-min.x, max.x)).toBeLessThan(area.halfWidth)
+      expect(front.angleTo(LEAD_FRONT_DIRECTION)).toBeLessThan(0.01)
     }
+    const apex = new THREE.Vector3(0, 1, 0).transformDirection(firstOf(pile.group.getObjectByName('prism')).matrix)
+    expect(apex.y).toBeGreaterThan(0.99)
   })
 
-  test.each(areas)('大きな三角は、頂点を上にして落ち着く: 幅 $halfWidth 量 $amount', (area) => {
-    const { pile } = settledPile(area)
-    const prisms = pile.group.getObjectByName('prism') as THREE.InstancedMesh
-    const matrix = new THREE.Matrix4()
-    prisms.getMatrixAt(0, matrix)
+  test('最初の積み木が床に着くときに、1回だけ知らせる', () => {
+    const slams: number[] = []
+    const pile = createPile((x) => slams.push(x))
+    pile.settle(areas[0]!)
 
-    const apex = new THREE.Vector3(0, 1, 0).transformDirection(matrix)
-    expect(apex.y).toBeGreaterThan(0.8)
+    expect(slams).toHaveLength(1)
+    expect(slams[0]).toBeGreaterThan(0)
   })
 
   test.each(areas)('床と左右の壁の内側に収まる: 幅 $halfWidth 量 $amount', (area) => {
@@ -92,7 +107,7 @@ describe('createPile', () => {
     const run = (seconds: number) => {
       for (let i = 0; i < seconds * 60; i++) pile.update(1 / 60, null)
     }
-    pile.reset(areas[2]!)
+    pile.reset(areas.at(-1)!)
     run(1)
     const falling = pile.group.children.flatMap(placedItems)
     run(9)

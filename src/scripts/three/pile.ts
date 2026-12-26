@@ -29,7 +29,7 @@ const PINK = '#ff8fab'
 const RED = '#ff5a36'
 const WHITE = '#ffffff'
 
-/** 小物を足すときは、ここと drops.ts の DropKind・mix に1つずつ加える。 */
+/** 小物を足すときは、models.ts に形を作り、ここと drops.ts の DropKind・mix に1つずつ加える。 */
 const kinds: Record<DropKind, Kind> = {
   cube: { create: createCube, surface: { roughness: 0.5 }, tints: [BLUE, WHITE, RED], colliders: (s) => [[new Box(new Vec3(s, s, s))]] },
   prism: {
@@ -43,7 +43,7 @@ const kinds: Record<DropKind, Kind> = {
   book: {
     create: createBook,
     surface: { roughness: 0.6 },
-    tints: ['#ffffff', '#ff9d78', '#ffffff', '#ffd9a0'],
+    tints: [WHITE, '#ff9d78', WHITE, '#ffd9a0'],
     colliders: (s) => [[new Box(new Vec3(s, 1.25 * s, 0.3 * s))]],
   },
   coin: {
@@ -67,8 +67,8 @@ const HAND_RADIUS = 0.62
 const HAND_PARKED_Y = -50
 const HAND_MAX_SPEED = 22
 const BURST_RADIUS = 2.6
-const FIRST_DROP_FLOOR = 1.35
-const LEAD_TURN = -0.35
+const SLAM_GAP = 0.2
+const LEAD_TURN = -0.2
 const REST_AFTER = 5
 const SETTLE_STEPS = 660
 const CAPACITY = 64
@@ -107,7 +107,7 @@ function createKindMesh(kind: DropKind): THREE.InstancedMesh {
   instanced.castShadow = instanced.receiveShadow = true
   instanced.frustumCulled = false
   // 色の有無でシェーダーが変わる。最初から付けておかないと、落下の最中に作り直しで引っかかる。
-  instanced.setColorAt(0, new THREE.Color('#ffffff'))
+  instanced.setColorAt(0, new THREE.Color(WHITE))
   instanced.count = 0
   return instanced
 }
@@ -128,15 +128,8 @@ function restoreMesh(mesh: THREE.InstancedMesh, { count, matrices, colors }: Sna
 }
 
 export function createPile(onSlam: (x: number) => void): Pile {
-  const meshes: Record<DropKind, THREE.InstancedMesh> = {
-    cube: createKindMesh('cube'),
-    prism: createKindMesh('prism'),
-    orb: createKindMesh('orb'),
-    ball: createKindMesh('ball'),
-    book: createKindMesh('book'),
-    coin: createKindMesh('coin'),
-    dumbbell: createKindMesh('dumbbell'),
-  }
+  const kindNames = Object.keys(kinds) as DropKind[]
+  const meshes = Object.fromEntries(kindNames.map((kind) => [kind, createKindMesh(kind)])) as Record<DropKind, THREE.InstancedMesh>
   const all = Object.values(meshes)
   const group = new THREE.Group().add(...all)
 
@@ -179,7 +172,7 @@ export function createPile(onSlam: (x: number) => void): Pile {
     world.addBody(body)
     const target = meshes[kind]
     const index = target.count++
-    const tints = kinds[kind].tints ?? ['#ffffff']
+    const tints = kinds[kind].tints ?? [WHITE]
     target.setColorAt(index, color.set(tints[index % tints.length]!))
     if (target.instanceColor) target.instanceColor.needsUpdate = true
     items.push({ body, mesh: target, index, scale })
@@ -190,10 +183,10 @@ export function createPile(onSlam: (x: number) => void): Pile {
     restless -= STEP
     while (queue[0] && queue[0].at <= time) spawn(queue.shift()!)
     world.step(STEP)
-    const first = items[0]?.body.position
-    if (!hasSlammed && first && first.y < FIRST_DROP_FLOOR) {
+    const first = items[0]
+    if (!hasSlammed && first && first.body.position.y < first.scale + SLAM_GAP) {
       hasSlammed = true
-      onSlam(first.x)
+      onSlam(first.body.position.x)
     }
   }
 

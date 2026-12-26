@@ -19,13 +19,13 @@ export interface PileArea {
 }
 
 const mix: readonly { kind: DropKind; share: number; min: number; max: number }[] = [
-  { kind: 'ball', share: 0.09, min: 0.3, max: 0.4 },
-  { kind: 'cube', share: 0.1, min: 0.3, max: 0.4 },
-  { kind: 'book', share: 0.2, min: 0.38, max: 0.5 },
-  { kind: 'prism', share: 0.1, min: 0.34, max: 0.44 },
-  { kind: 'coin', share: 0.24, min: 0.55, max: 0.78 },
-  { kind: 'orb', share: 0.09, min: 0.3, max: 0.4 },
-  { kind: 'dumbbell', share: 0.18, min: 0.4, max: 0.52 },
+  { kind: 'ball', share: 9, min: 0.26, max: 0.34 },
+  { kind: 'cube', share: 10, min: 0.3, max: 0.4 },
+  { kind: 'book', share: 20, min: 0.38, max: 0.5 },
+  { kind: 'prism', share: 10, min: 0.34, max: 0.44 },
+  { kind: 'coin', share: 24, min: 0.55, max: 0.78 },
+  { kind: 'orb', share: 9, min: 0.3, max: 0.4 },
+  { kind: 'dumbbell', share: 18, min: 0.4, max: 0.52 },
 ]
 // ファビコンと同じ、四角・三角・丸の並び。間を詰めると、落ちる途中でぶつかって三角が倒れる。
 const leads: readonly { kind: DropKind; at: number; scale: number; offset: number }[] = [
@@ -35,6 +35,12 @@ const leads: readonly { kind: DropKind; at: number; scale: number; offset: numbe
 ]
 // 種類ごとの上限（pile.ts の CAPACITY）を、極端に横長の画面でも超えないようにする。
 const MAX_DROPS = 150
+// 大きな積み木の前に小物が入り込んで隠さないよう、手前の壁（pile.ts の FRONT_WALL）に寄せる。
+const LEAD_FRONT = 1.2
+const LEAD_DEPTH = 1.2
+const LEAD_CENTER = 0.38
+const FULL_LEAD_HALF_WIDTH = 4.9
+const NARROW_LEAD_RATIO = 0.36
 const GOLDEN = 0.618
 const REST_AT = 0.55
 const REST_DURATION = 1.9
@@ -59,8 +65,10 @@ const noise = (n: number): number => {
   return value - Math.floor(value)
 }
 
+const totalShare = mix.reduce((sum, { share }) => sum + share, 0)
+
 const pickKind = (index: number): (typeof mix)[number] => {
-  let rest = (index * GOLDEN) % 1
+  let rest = ((index * GOLDEN) % 1) * totalShare
   for (const entry of mix) {
     if (rest <= entry.share) return entry
     rest -= entry.share
@@ -71,15 +79,15 @@ const pickKind = (index: number): (typeof mix)[number] => {
 export function planDrops({ halfWidth, height, isWide, amount }: PileArea): Drop[] {
   const zoom = isWide ? 1 : 0.72
   const total = Math.min(MAX_DROPS, Math.round((isWide ? halfWidth * 11 : 29) * amount))
-  const center = isWide ? halfWidth * 0.38 : 0
-  const leadZoom = isWide ? Math.min(1, halfWidth / 4.9) : Math.min(zoom, halfWidth * 0.36)
+  const center = isWide ? halfWidth * LEAD_CENTER : 0
+  const leadZoom = isWide ? Math.min(1, halfWidth / FULL_LEAD_HALF_WIDTH) : Math.min(zoom, halfWidth * NARROW_LEAD_RATIO)
   const large = leads.map(({ kind, at, scale, offset }): Drop => ({
     at,
     kind,
     scale: scale * leadZoom,
     x: center + offset * leadZoom,
     y: height * 1.15,
-    z: 0,
+    z: LEAD_FRONT - LEAD_DEPTH * scale * leadZoom,
     speed: 16,
     isLead: true,
   }))

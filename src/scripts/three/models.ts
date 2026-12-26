@@ -64,7 +64,7 @@ export const createPrism: ModelFactory = (detail = 1) => {
     depth,
     bevelThickness: bevel,
     bevelSize: bevel,
-    bevelSegments: steps(6, detail) / 2,
+    bevelSegments: 3,
     curveSegments: steps(12, detail),
   })
   return new THREE.Group().add(mesh(geometry.translate(0, 0, -depth / 2), paint()))
