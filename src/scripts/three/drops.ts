@@ -35,7 +35,7 @@ const leads: readonly { kind: DropKind; at: number; scale: number; offset: numbe
 ]
 // 種類ごとの上限（pile.ts の CAPACITY）を、極端に横長の画面でも超えないようにする。
 const MAX_DROPS = 150
-// 小物に隠れないよう手前に置く。これより手前だと、下端が画面の外に切れる。
+// 小物に隠れないよう手前に置く。手前に出すほど、遠近で下端が画面の外に切れる。
 const LEAD_Z = 0.28
 const LEAD_CENTER = 0.38
 const FULL_LEAD_HALF_WIDTH = 4.9
