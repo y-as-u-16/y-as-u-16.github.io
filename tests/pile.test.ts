@@ -80,11 +80,20 @@ describe('createPile', () => {
 
   test('最初の積み木が床に着くときに、1回だけ知らせる', () => {
     const slams: number[] = []
+    const heights: number[] = []
     const pile = createPile((x) => slams.push(x))
-    pile.settle(areas[0]!)
+    pile.reset(areas[0]!)
+    for (let i = 0; i < 180; i++) {
+      const known = slams.length
+      pile.update(1 / 60, null)
+      if (slams.length === known) continue
+      const [cube] = placedItems(pile.group.getObjectByName('cube'))
+      heights.push(cube!.position.y - cube!.scale * CUBE_HALF)
+    }
 
     expect(slams).toHaveLength(1)
     expect(slams[0]).toBeGreaterThan(0)
+    expect(heights[0]).toBeLessThan(0.25)
   })
 
   test.each(areas)('床と左右の壁の内側に収まる: 幅 $halfWidth 量 $amount', (area) => {

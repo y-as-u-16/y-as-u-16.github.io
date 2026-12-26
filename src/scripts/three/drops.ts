@@ -35,9 +35,8 @@ const leads: readonly { kind: DropKind; at: number; scale: number; offset: numbe
 ]
 // 種類ごとの上限（pile.ts の CAPACITY）を、極端に横長の画面でも超えないようにする。
 const MAX_DROPS = 150
-// 大きな積み木の前に小物が入り込んで隠さないよう、手前の壁（pile.ts の FRONT_WALL）に寄せる。
-const LEAD_FRONT = 1.2
-const LEAD_DEPTH = 1.2
+// 小物に隠れないよう手前に置く。これより手前だと、下端が画面の外に切れる。
+const LEAD_Z = 0.28
 const LEAD_CENTER = 0.38
 const FULL_LEAD_HALF_WIDTH = 4.9
 const NARROW_LEAD_RATIO = 0.36
@@ -87,7 +86,7 @@ export function planDrops({ halfWidth, height, isWide, amount }: PileArea): Drop
     scale: scale * leadZoom,
     x: center + offset * leadZoom,
     y: height * 1.15,
-    z: LEAD_FRONT - LEAD_DEPTH * scale * leadZoom,
+    z: LEAD_Z,
     speed: 16,
     isLead: true,
   }))
