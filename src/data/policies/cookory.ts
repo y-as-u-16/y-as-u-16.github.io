@@ -3,8 +3,8 @@ import type { PrivacyPolicy } from './types'
 export const cookory: PrivacyPolicy = {
   appId: 'cookory',
   slug: 'cookory',
-  lead: 'iPhone アプリ「Cookory」での、情報の扱いを説明します。バージョン 1.0.2 以降が対象です。1.0.3 から変わるところには、版の番号を書いています。',
-  effectiveDate: '2026年12月26日',
+  lead: 'iPhone アプリ「Cookory」での、情報の扱いを説明します。バージョン 1.0.2 以降が対象です。1.0.3 と 1.1.0 で変わるところには、版の番号を書いています。',
+  effectiveDate: '2026年12月27日',
   sections: [
     {
       heading: 'アプリに入力した記録',
@@ -31,6 +31,8 @@ export const cookory: PrivacyPolicy = {
         'カメラは、料理を撮るときだけ使います。はじめて使うときに、許可を確認します。',
         '保存済みの写真は、iPhone の写真選択画面で選んだものだけを受け取ります。元の写真は変わりません。',
         '撮った写真も選んだ写真も、大きさを抑えてアプリの中に保存します。撮った写真を、iPhone の写真ライブラリに自動で追加することはありません。',
+        '1.1.0 からは、選んだ写真に残っている撮影日時を読み、記録の日付に使います。写真の位置情報は読みません。アプリの中に保存する写真に、位置情報は引き継ぎません。',
+        '1.1.0 からは、同じ写真を二重に取り込まないために、選んだ写真を見分ける識別子（iPhone の写真ライブラリのもの）を、記録と一緒に端末の中に保存します。外には送らず、書き出しの ZIP ファイルにも入りません。記録を消すと、識別子も消えます。',
         '位置情報、通知、マイク、連絡先は使いません。',
       ],
     },
@@ -39,6 +41,7 @@ export const cookory: PrivacyPolicy = {
       paragraphs: ['共有や書き出しは、自分で操作したときだけ行われます。送り先も自分で選びます。'],
       items: [
         '料理の共有: 料理名、作った回数、写真などを1枚の画像にします。1.0.3 からは、直近の評価とコツも入ります。',
+        '月のまとめの共有（1.1.0 から）: ひと月分を1枚の画像にします。入るのは、年月、料理した日数と品数、いちばん多く作った料理の名前と回数、写真（最大9枚）です。',
         'データの書き出し: アプリの「設定」→「データを書き出す」で、料理の記録と写真を ZIP ファイルにします。1.0.3 からは、レシピの材料、手順、参考リンク、画像も入ります。',
       ],
       note: '1.0.3 からは、書き出しで作った ZIP ファイルを、書き出しの画面を閉じて約10分たったときか、次にアプリを起動し直したときに、アプリの中から消します。1.0.2 では、ZIP ファイルなどの写しが、アプリの一時的な保存場所に残ることがあります。',
@@ -61,8 +64,8 @@ export const cookory: PrivacyPolicy = {
   ],
   english: {
     appName: 'Cookory',
-    lead: 'This policy explains how information is handled in Cookory, an iPhone app. It covers version 1.0.2 and later. Where something changes in version 1.0.3, the version number is noted.',
-    effectiveDate: 'December 26, 2026',
+    lead: 'This policy explains how information is handled in Cookory, an iPhone app. It covers version 1.0.2 and later. Where something changes in version 1.0.3 or 1.1.0, the version number is noted.',
+    effectiveDate: 'December 27, 2026',
     sections: [
       {
         heading: 'Records you enter in the app',
@@ -89,6 +92,8 @@ export const cookory: PrivacyPolicy = {
           'The camera is used only when you take a photo of a dish. The app asks for your permission the first time.',
           'From your saved photos, the app receives only the ones you choose in the iPhone photo picker. Your original photos are not changed.',
           'Photos you take and photos you choose are both saved inside the app at a limited size. Photos you take are not automatically added to your iPhone photo library.',
+          "From version 1.1.0, the app reads the date and time a chosen photo was taken and uses it as the date of the record. It does not read the photo's location, and location data is not carried over to the copy saved in the app.",
+          'From version 1.1.0, to avoid importing the same photo twice, the app stores the iPhone photo library identifier of each chosen photo on your device, together with the record. It is never sent anywhere and is not included in the exported ZIP file. Deleting the record also deletes the identifier.',
           'The app does not use your location, notifications, the microphone, or contacts.',
         ],
       },
@@ -97,6 +102,7 @@ export const cookory: PrivacyPolicy = {
         paragraphs: ['Sharing and exporting happen only when you choose to do so. You also choose where to send the data.'],
         items: [
           'Sharing a dish: Creates one image with the dish name, the number of times you cooked it, a photo, and other details. From version 1.0.3, it also includes your latest rating and tips.',
+          'Sharing a monthly summary (from version 1.1.0): Creates one image for the month with the month and year, the number of days you cooked and dishes you made, the name and count of your most-cooked dish, and up to 9 photos.',
           'Exporting data: In the app, Settings > Export data creates a ZIP file with your cooking records and photos. From version 1.0.3, it also includes recipe ingredients, steps, reference links, and images.',
         ],
         note: 'From version 1.0.3, the ZIP file created for an export is deleted from the app about 10 minutes after you close the export screen, or the next time the app is restarted. In version 1.0.2, copies such as the ZIP file may remain in temporary storage used by the app.',
