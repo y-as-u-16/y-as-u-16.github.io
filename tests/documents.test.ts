@@ -20,6 +20,7 @@ describe('documents', () => {
 
   test.each([
     '/privacy/subslife/',
+    '/privacy/subslife/en/',
     '/privacy/basematch/',
     '/privacy/basematch/en/',
     '/privacy/cookory/',
