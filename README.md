@@ -21,7 +21,7 @@ npm run dev
 | `src/layouts/` | サポートとプライバシーポリシーの共通の枠 |
 | `src/components/` | ページの部品 |
 | `src/data/` | 画面に出す文章。`site.ts` は全ページ共通、`apps.ts` はアプリ、`home.ts` はトップページ、`support.ts` はサポート、`documents.ts` はサポートとポリシーの見出しやリンクの文言、`policies/` はポリシー |
-| `src/styles/` | `home.css` はトップページ、`document.css` はサポートとポリシー、`tokens.css` は共通の色と余白 |
+| `src/styles/` | `home.css` はトップページとアプリの紹介ページ、`document.css` はサポートとポリシー、`tokens.css` は共通の色と余白 |
 | `src/scripts/` | トップページの動き。3D は `three/`（全体の進行は `stage.ts`、アプリごとの場面は `scenes.ts`、最初の画面の山は `pile.ts`） |
 | `src/assets/apps/` | アプリのアイコンと画面の画像 |
 | `public/` | そのまま配るファイル |

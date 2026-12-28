@@ -106,6 +106,7 @@ a.cta:hover { transform: scale(1.05); }
     .card .card-phone { animation-timeline: --card; }
   }
 }
+@keyframes prop-float { from { translate: 0 3%; rotate: -2deg; } to { translate: 0 -3%; rotate: 3deg; } }
 @keyframes card-drift { from { transform: translateX(24%); } to { transform: translateX(-24%); } }
 
 .policy { margin-top: 16px; font-size: 14px; }
