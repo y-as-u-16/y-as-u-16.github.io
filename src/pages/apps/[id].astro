@@ -26,7 +26,7 @@ const policy = privacyPolicies.find(({ appId }) => appId === app.id)
   <body class="app-page" style={`background: ${app.colors.background}`}>
     <header class:list={{ 'on-dark': app.onDark }}>
       <a href="/">{site.handle}</a>
-      <nav><a href="/#apps">{labels.allApps}</a></nav>
+      <nav><a href={app.isFeatured ? '/#apps' : '/#others'}>{labels.allApps}</a></nav>
     </header>
     <main>
       <AppScene app={app} headingAs="h1">

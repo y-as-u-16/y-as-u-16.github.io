@@ -40,7 +40,7 @@ import '../styles/home.css'
 
       {
         otherApps.length > 0 && (
-          <section class="cover others" data-cover>
+          <section class="cover others" id="others" data-cover>
             <h2>{labels.others}</h2>
             <div class="cards">{otherApps.map((app) => <AppCard app={app} />)}</div>
           </section>

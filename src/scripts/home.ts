@@ -22,6 +22,11 @@ function updateHeader(): void {
 addEventListener('scroll', updateHeader, { passive: true })
 updateHeader()
 
+// Tab で移ったカードが少しでも見えていると、ブラウザは横に送らず、端が切れたままになる。
+document.querySelector('.cards')?.addEventListener('focusin', ({ target }) => {
+  if (target instanceof HTMLElement && target.matches(':focus-visible')) target.scrollIntoView({ block: 'nearest', inline: 'start' })
+})
+
 // 3D が動かない端末では、画像だけの表示に切り替える。
 function showWithoutStage(error: unknown): void {
   root.classList.add('no-3d')

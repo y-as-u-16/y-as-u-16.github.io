@@ -69,7 +69,14 @@ a.cta:hover { transform: scale(1.05); }
 /* 入りきらない分は横に送る。画面の端まで続いて見えるように、余白は箱の内側に持たせる。 */
 .cards { display: flex; gap: clamp(12px, 1.4vw, 20px); margin: clamp(28px, 3.4vw, 56px) calc(-1 * var(--gutter)) 0; padding: 8px var(--gutter) clamp(80px, 8vw, 130px); overflow-x: auto; scroll-padding-inline: var(--gutter); scroll-snap-type: x mandatory; scrollbar-width: none; }
 .cards::-webkit-scrollbar { display: none; }
-.card { --tilt: -8deg; position: relative; flex: 1 0 clamp(256px, 78vw, 340px); max-width: 640px; aspect-ratio: 5 / 7; border-radius: 32px; container-type: inline-size; scroll-snap-align: start; text-decoration: none; }
+/* マウスだけだと横に送れることに気づけないので、入りきらない幅では棒を見せる。 */
+@media (hover: hover) and (pointer: fine) {
+  .cards { scrollbar-width: auto; scroll-snap-type: none; }
+  .cards::-webkit-scrollbar { display: block; height: 10px; }
+  .cards::-webkit-scrollbar-track { margin-inline: var(--gutter); border-radius: 5px; background: rgb(0 0 0 / 8%); }
+  .cards::-webkit-scrollbar-thumb { border-radius: 5px; background: var(--ink); }
+}
+.card { --tilt: -8deg; position: relative; flex: 1 0 clamp(256px, 78vw, 340px); max-width: 640px; aspect-ratio: 5 / 7; border-radius: 32px; container-type: inline-size; view-timeline: --card inline; scroll-snap-align: start; text-decoration: none; }
 .card:nth-child(even) { --tilt: 7deg; }
 .card:focus-visible { outline-color: var(--ink); }
 .card-face { display: flex; flex-direction: column; height: 100%; border-radius: inherit; overflow: hidden; }
@@ -91,12 +98,15 @@ a.cta:hover { transform: scale(1.05); }
   .card:hover .card-arrow { transform: scale(1.12); }
 }
 
-/* 横に送ると、中のスマホがカードより少し遅れて動く。対応していないブラウザでは止まったまま。 */
-@supports (animation-timeline: view(inline)) {
-  .card-phone { animation: card-drift linear both; animation-timeline: view(inline); }
+/* 指で横に送ると、中のスマホがカードより少し遅れて動く。対応していないブラウザでは止まったまま。 */
+@media (hover: none) {
+  @supports (view-timeline: --card inline) {
+    .card-phone { animation: card-drift linear both; }
+    /* 同じセレクタに書くと、ビルドで animation にまとめられ、Chrome が読めない書き方になる。 */
+    .card .card-phone { animation-timeline: --card; }
+  }
 }
-@keyframes prop-float { from { translate: 0 3%; rotate: -2deg; } to { translate: 0 -3%; rotate: 3deg; } }
-@keyframes card-drift { from { transform: translateX(26%); } to { transform: translateX(-26%); } }
+@keyframes card-drift { from { transform: translateX(24%); } to { transform: translateX(-24%); } }
 
 .policy { margin-top: 16px; font-size: 14px; }
 .policy a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 0.2em; }
