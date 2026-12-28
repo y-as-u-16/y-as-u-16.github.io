@@ -98,8 +98,8 @@ a.cta:hover { transform: scale(1.05); }
   .card:hover .card-arrow { transform: scale(1.12); }
 }
 
-/* 指で横に送ると、中のスマホがカードより少し遅れて動く。対応していないブラウザでは止まったまま。 */
-@media (hover: none) {
+/* 指で横に送ると、中のスマホがカードより少し遅れて動く。全部入る広い画面では、ずれたまま止まるので使わない。 */
+@media (hover: none) and (max-width: 1100px) {
   @supports (view-timeline: --card inline) {
     .card-phone { animation: card-drift linear both; }
     /* 同じセレクタに書くと、ビルドで animation にまとめられ、Chrome が読めない書き方になる。 */
