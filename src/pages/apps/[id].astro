@@ -1,0 +1,37 @@
+---
+import { Font } from 'astro:assets'
+import AppScene from '../../components/AppScene.astro'
+import BaseHead from '../../components/BaseHead.astro'
+import { apps, type AppEntry } from '../../data/apps'
+import { labels } from '../../data/home'
+import { privacyPath, privacyPolicies } from '../../data/policies'
+import { site } from '../../data/site'
+import '../../styles/home.css'
+
+export const getStaticPaths = () => apps.map((app) => ({ params: { id: app.id }, props: { app } }))
+
+interface Props {
+  app: AppEntry
+}
+const { app } = Astro.props
+const policy = privacyPolicies.find(({ appId }) => appId === app.id)
+---
+
+<!doctype html>
+<html lang="ja" class="no-3d">
+  <head>
+    <BaseHead title={`${app.name} | ${site.handle}`} description={app.description} />
+    <Font cssVariable="--font-noto" preload />
+  </head>
+  <body class="app-page" style={`background: ${app.colors.background}`}>
+    <header class:list={{ 'on-dark': app.onDark }}>
+      <a href="/">{site.handle}</a>
+      <nav><a href={app.isFeatured ? '/#apps' : '/#others'}>{labels.allApps}</a></nav>
+    </header>
+    <main>
+      <AppScene app={app} headingAs="h1">
+        {policy && <p class="policy"><a href={privacyPath(policy)}>{labels.policy}</a></p>}
+      </AppScene>
+    </main>
+  </body>
+</html>

@@ -12,7 +12,8 @@
     "check": "astro check",
     "test": "vitest run",
     "budget": "node scripts/check-size.mjs",
-    "budget:browser": "node scripts/check-browser.mjs"
+    "budget:browser": "node scripts/check-browser.mjs",
+    "props": "node scripts/render-props.mjs"
   },
   "dependencies": {
     "astro": "^7.5.3",

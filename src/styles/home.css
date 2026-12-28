@@ -54,6 +54,7 @@ section, footer { position: relative; }
 .desc { max-width: 24em; font-size: clamp(18px, 1.5vw, 23px); }
 h2 + .desc { margin-top: 32px; }
 .meta { margin-top: 12px; font-size: 14px; }
+.contents { display: flex; flex-wrap: wrap; gap: 0 1.2em; max-width: 30em; margin-top: 12px; padding: 0; font-size: 14px; list-style: none; }
 .flat-screen { display: none; }
 
 .cta { display: inline-flex; align-items: center; min-height: 58px; margin-top: 32px; padding: 0 32px; border-radius: 99px; background: var(--ink); color: var(--paper); font-size: 17px; text-decoration: none; transition: transform 0.2s; }
@@ -63,10 +64,54 @@ a.cta:hover { transform: scale(1.05); }
 [data-dark] .cta { background: var(--paper); color: var(--ink); }
 .cta.soon, .cta.sub, [data-dark] .cta.soon { background: none; box-shadow: inset 0 0 0 2px currentColor; color: inherit; }
 
-#basematch { background: #057538; color: var(--paper); }
-#cookory { background: #f0673a; color: #1c0c05; }
-#subslife { background: #8ce4b4; color: #0c2f22; }
-#liftra { background: #dfe5ea; }
+.others { padding: clamp(80px, 9vw, 150px) var(--gutter) 0; background: var(--paper); }
+.others h2 { font-size: clamp(34px, 5vw, 88px); }
+/* 入りきらない分は横に送る。画面の端まで続いて見えるように、余白は箱の内側に持たせる。 */
+.cards { display: flex; gap: clamp(12px, 1.4vw, 20px); margin: clamp(28px, 3.4vw, 56px) calc(-1 * var(--gutter)) 0; padding: 8px var(--gutter) clamp(80px, 8vw, 130px); overflow-x: auto; scroll-padding-inline: var(--gutter); scroll-snap-type: x mandatory; scrollbar-width: none; }
+.cards::-webkit-scrollbar { display: none; }
+/* マウスだけだと横に送れることに気づけないので、入りきらない幅では棒を見せる。 */
+@media (hover: hover) and (pointer: fine) {
+  .cards { scrollbar-width: auto; scroll-snap-type: none; }
+  .cards::-webkit-scrollbar { display: block; height: 10px; }
+  .cards::-webkit-scrollbar-track { margin-inline: var(--gutter); border-radius: 5px; background: rgb(0 0 0 / 8%); }
+  .cards::-webkit-scrollbar-thumb { border-radius: 5px; background: var(--ink); }
+}
+.card { --tilt: -8deg; position: relative; flex: 1 0 clamp(256px, 78vw, 340px); max-width: 640px; aspect-ratio: 5 / 7; border-radius: 32px; container-type: inline-size; view-timeline: --card inline; scroll-snap-align: start; text-decoration: none; }
+.card:nth-child(even) { --tilt: 7deg; }
+.card:focus-visible { outline-color: var(--ink); }
+.card-face { display: flex; flex-direction: column; height: 100%; border-radius: inherit; overflow: hidden; }
+.card-name { display: flex; align-items: center; gap: 10px; padding: 24px 24px 0; font-size: 17px; }
+.card-name img { border-radius: 9px; }
+.card-name small { padding: 1px 10px; border-radius: 99px; box-shadow: inset 0 0 0 1.5px currentColor; font-size: 12px; }
+.card-line { padding: 14px 24px 0; font-size: 28px; font-size: 11cqi; font-weight: 900; letter-spacing: -0.03em; line-height: 1.2; white-space: nowrap; }
+.card-phone { width: 62%; margin: 9% auto 0; }
+.card-phone img { width: 100%; height: auto; border: 6px solid var(--ink); border-radius: 34px; box-shadow: 0 24px 48px rgb(0 0 0 / 28%); transform: rotate(var(--tilt)); transition: transform 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.card:focus-visible .card-phone img { transform: rotate(0deg) scale(1.02); }
+/* 小物だけはカードの外へはみ出させる。 */
+.card-prop { position: absolute; bottom: -10%; left: -3%; width: 52%; }
+.card-prop img { width: 100%; height: auto; filter: drop-shadow(0 14px 16px rgb(0 0 0 / 30%)); transition: transform 0.45s cubic-bezier(0.2, 1.8, 0.4, 1); animation: prop-float 5s ease-in-out infinite alternate; }
+.card:nth-child(even) .card-prop img { animation-delay: -2.5s; }
+.card-arrow { position: absolute; right: 18px; bottom: 18px; width: 52px; height: 52px; padding: 14px; border-radius: 50%; background: var(--ink); fill: none; stroke: var(--paper); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5; transition: transform 0.2s; }
+@media (hover: hover) {
+  .card:hover .card-phone img { transform: rotate(0deg) scale(1.02); }
+  .card:hover .card-prop img { transform: translateY(-8%) rotate(-10deg) scale(1.12); }
+  .card:hover .card-arrow { transform: scale(1.12); }
+}
+
+/* 指で横に送ると、中のスマホがカードより少し遅れて動く。全部入る広い画面では、ずれたまま止まるので使わない。 */
+@media (hover: none) and (max-width: 1100px) {
+  @supports (view-timeline: --card inline) {
+    .card-phone { animation: card-drift linear both; }
+    /* 同じセレクタに書くと、ビルドで animation にまとめられ、Chrome が読めない書き方になる。 */
+    .card .card-phone { animation-timeline: --card; }
+  }
+}
+@keyframes prop-float { from { translate: 0 3%; rotate: -2deg; } to { translate: 0 -3%; rotate: 3deg; } }
+@keyframes card-drift { from { transform: translateX(24%); } to { transform: translateX(-24%); } }
+
+.policy { margin-top: 16px; font-size: 14px; }
+.policy a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 0.2em; }
+
 #map { background: #2349e0; color: var(--paper); }
 #photo { background: #ffa9bd; color: #2a0a14; }
 
@@ -102,6 +147,11 @@ footer h2 { margin-bottom: 24px; font-size: clamp(56px, min(9.4vw, 16.5svh), 180
 .no-3d footer { min-height: 0; padding-bottom: 110px; }
 .no-3d .flat-screen { display: block; width: auto; height: min(70svh, 560px); border-radius: 32px; }
 
+.app-page header { position: absolute; }
+.app-page h1 { font-size: clamp(34px, 6.9vw, 128px); }
+.app-page .scene { grid-template-columns: auto 1fr; min-height: 100svh; }
+.app-page .flat-screen { height: min(76svh, 720px); justify-self: center; }
+
 @media (max-width: 560px) {
   .hero { --lead-width: calc(14.5 * var(--lead)); }
   .hero p { max-width: 13em; }
@@ -124,6 +174,9 @@ footer h2 { margin-bottom: 24px; font-size: clamp(56px, min(9.4vw, 16.5svh), 180
   dt { padding: 0; }
   .no-3d .scene { grid-template-columns: 1fr; padding-block: 72px; }
   .no-3d .flat-screen { height: auto; width: min(60vw, 260px); margin-top: 36px; justify-self: center; }
+  .app-page .scene { align-content: start; padding-top: 104px; }
+  .app-page .flat-screen { height: auto; }
+  .app-page h1 { font-size: clamp(34px, 12.2vw, 96px); }
 }
 
 /* 物の山が、文章とボタンに重ならない高さを空ける。 */
