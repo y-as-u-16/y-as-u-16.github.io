@@ -34,6 +34,7 @@ npm run dev
 2. `src/assets/apps/` に、アイコン `<id>.jpg` と画面の画像 `<id>-screen.png` を置く。画面の画像は、いまある物と同じ縦横比にする（3D のスマホの画面の比が決まっているため）
 3. `src/scripts/three/scenes.ts` の `sceneFactories` に 3D の場面を、`propFactories` にカードから飛び出す小物を加える。`npm run props` で、小物の画像 `<id>-prop.png` ができる（Google Chrome が要る）
 4. 背景と文字の色は、`apps.ts` の `colors` に書く。背景が暗いときは `onDark: true` も書く
+5. `scripts/check-size.mjs` の必要なページに `apps/<id>/index.html` を加える
 
 ## プライバシーポリシーを足す
 
