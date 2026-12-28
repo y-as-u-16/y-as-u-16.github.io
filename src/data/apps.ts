@@ -19,6 +19,12 @@ export const apps: readonly AppEntry[] = [
     onDark: true,
   },
   {
+    id: 'liftra',
+    name: 'Liftra',
+    headline: ['前回より、', 'あと1回。'],
+    description: '前回の重さと回数を見ながら記録。休憩の残り時間はロック画面に。',
+  },
+  {
     id: 'cookory',
     name: 'Cookory',
     headline: ['同じ料理が、', '前よりうまくなる。'],
@@ -31,11 +37,5 @@ export const apps: readonly AppEntry[] = [
     headline: ['それ、', 'まだ払ってる？'],
     description: 'サブスクは毎月いくらか、次の支払いはいつか。毎日の支出も一緒に。',
     storeUrl: 'https://apps.apple.com/jp/app/id6747109306',
-  },
-  {
-    id: 'liftra',
-    name: 'Liftra',
-    headline: ['前回より、', 'あと1回。'],
-    description: '前回の重さと回数を見ながら記録。休憩の残り時間はロック画面に。',
   },
 ]

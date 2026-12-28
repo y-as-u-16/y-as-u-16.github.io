@@ -6,7 +6,7 @@ import { liftra } from './liftra'
 import { subslife } from './subslife'
 import type { Language, LocalizedPolicy, PrivacyPolicy } from './types'
 
-export const privacyPolicies: readonly PrivacyPolicy[] = [basematch, cookory, subslife, liftra]
+export const privacyPolicies: readonly PrivacyPolicy[] = [basematch, liftra, cookory, subslife]
 
 export const appNameOf = ({ appId }: PrivacyPolicy): string => {
   const app = apps.find(({ id }) => id === appId)

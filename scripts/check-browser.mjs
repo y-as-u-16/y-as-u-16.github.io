@@ -3,7 +3,7 @@ import { chromium } from 'playwright-core'
 
 const LIMITS = { drawCalls: 100, largestPaintMs: 2500, layoutShift: 0.1, scrollSlipPx: 1 }
 const SCROLL_STEP = 60
-const SECTIONS = ['.hero', '#basematch', '#cookory', '#subslife', '#liftra', '#map', '#photo', 'footer']
+const SECTIONS = ['.hero', '#basematch', '#liftra', '#cookory', '#subslife', '#map', '#photo', 'footer']
 const PORT = 4329
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }
 // 中くらいの性能のスマホと、遅めの回線を再現する。
