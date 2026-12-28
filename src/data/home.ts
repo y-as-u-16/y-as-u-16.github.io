@@ -23,7 +23,16 @@ export const hero = {
   lead: ['遊びも、暮らしも。', '毎日がちょっと楽しくなるアプリを、一人で作っています。'],
 } as const
 
-export const labels = { store: 'App Store で見る', soon: '近日公開', x: 'X で話しかける', support: 'サポート・プライバシー', skip: '本文へ移動' } as const
+export const labels = {
+  store: 'App Store で見る',
+  soon: '近日公開',
+  others: 'ほかのアプリ',
+  allApps: 'アプリ一覧',
+  policy: 'プライバシーポリシー',
+  x: 'X で話しかける',
+  support: 'サポート・プライバシー',
+  skip: '本文へ移動',
+} as const
 
 export const team = {
   headline: ['ひとりでも、', 'チームでも。'],

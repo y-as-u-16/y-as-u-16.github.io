@@ -17,6 +17,16 @@ describe('home', () => {
     expect(existsSync(`src/assets/apps/${id}-screen.png`)).toBe(true)
   })
 
+  test('どのアプリも、大きな場面かカードのどちらか一方に、元の順番で出る', () => {
+    const { featuredApps, otherApps } = appList
+    const inOrder = (list: readonly appList.AppEntry[]) => apps.filter((app) => list.includes(app))
+
+    expect(featuredApps.length).toBeGreaterThan(0)
+    expect(new Set([...featuredApps, ...otherApps])).toEqual(new Set(apps))
+    expect(featuredApps.length + otherApps.length).toBe(apps.length)
+    expect([featuredApps, otherApps]).toEqual([inOrder(featuredApps), inOrder(otherApps)])
+  })
+
   test('ストアのリンクは App Store を指す', () => {
     const links = apps.flatMap(({ storeUrl }) => storeUrl ?? [])
 

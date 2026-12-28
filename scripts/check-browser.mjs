@@ -3,7 +3,6 @@ import { chromium } from 'playwright-core'
 
 const LIMITS = { drawCalls: 100, largestPaintMs: 2500, layoutShift: 0.1, scrollSlipPx: 1 }
 const SCROLL_STEP = 60
-const SECTIONS = ['.hero', '#basematch', '#liftra', '#cookory', '#subslife', '#asobento', '#map', '#photo', 'footer']
 const PORT = 4329
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }
 // 中くらいの性能のスマホと、遅めの回線を再現する。
@@ -36,8 +35,10 @@ async function countDrawCalls(browser, url) {
   const page = await browser.newPage(PHONE)
   await page.goto(url)
   await page.waitForSelector('#stage[data-calls]', { timeout: 20000 })
+  const scenes = await page.locator('[data-scene]').evaluateAll((sections) => sections.map(({ id }) => `#${id}`))
+  if (scenes.length === 0) throw new Error('3D の場面が見つかりません')
   const counts = []
-  for (const section of SECTIONS) {
+  for (const section of ['.hero', ...scenes, 'footer']) {
     await page.locator('#stage').evaluate((canvas) => delete canvas.dataset.calls)
     await page.locator(section).evaluate((element) => element.scrollIntoView({ behavior: 'instant' }))
     await page.waitForTimeout(1200)

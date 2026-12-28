@@ -1,0 +1,17 @@
+---
+import { Image } from 'astro:assets'
+import { iconOf } from '../assets/apps/images'
+import { appPath, appStyle, type AppEntry } from '../data/apps'
+import { labels } from '../data/home'
+
+interface Props {
+  app: AppEntry
+}
+const { app } = Astro.props
+---
+
+<a class="card" href={appPath(app)} style={appStyle(app)}>
+  <Image src={iconOf(app.id)} alt="" width={60} height={60} densities={[1, 2]} />
+  <span class="card-name">{app.name}{!app.storeUrl && <small>{labels.soon}</small>}</span>
+  <span class="card-line">{app.headline.map((line) => <span class="phrase">{line}</span>)}</span>
+</a>

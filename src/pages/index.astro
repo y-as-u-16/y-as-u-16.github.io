@@ -1,10 +1,11 @@
 ---
 import { Font } from 'astro:assets'
+import AppCard from '../components/AppCard.astro'
 import AppScene from '../components/AppScene.astro'
 import BaseHead from '../components/BaseHead.astro'
 import Headline from '../components/Headline.astro'
 import WorkScene from '../components/WorkScene.astro'
-import { apps } from '../data/apps'
+import { featuredApps, otherApps } from '../data/apps'
 import { contact, hero, labels, nav, range, team, works } from '../data/home'
 import { site } from '../data/site'
 import '../styles/home.css'
@@ -35,7 +36,16 @@ import '../styles/home.css'
         <p>{hero.lead.map((line) => <span class="line">{line}</span>)}</p>
       </section>
 
-      <div id="apps">{apps.map((app) => <AppScene app={app} />)}</div>
+      <div id="apps">{featuredApps.map((app) => <AppScene app={app} />)}</div>
+
+      {
+        otherApps.length > 0 && (
+          <section class="cover others" data-cover>
+            <h2>{labels.others}</h2>
+            <div class="cards">{otherApps.map((app) => <AppCard app={app} />)}</div>
+          </section>
+        )
+      }
 
       <section class="cover team" id="work" data-cover>
         <Headline lines={team.headline} />
