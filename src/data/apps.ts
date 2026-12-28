@@ -21,7 +21,7 @@ export const apps: readonly AppEntry[] = [
   {
     id: 'cookory',
     name: 'Cookory',
-    headline: ['撮る。食べる。', '図鑑になる。'],
+    headline: ['同じ料理が、', '前よりうまくなる。'],
     description: '写真1枚で記録。料理名は後からで大丈夫。作った回数も残ります。',
     storeUrl: 'https://apps.apple.com/jp/app/id6806545124',
   },
