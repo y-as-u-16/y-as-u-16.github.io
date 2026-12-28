@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets'
-import { iconOf, screenOf } from '../assets/apps/images'
+import { iconOf, propOf, screenOf } from '../assets/apps/images'
 import { appPath, appStyle, type AppEntry } from '../data/apps'
 import { labels } from '../data/home'
 
@@ -11,12 +11,15 @@ const { app } = Astro.props
 ---
 
 <a class="card" href={appPath(app)} style={appStyle(app)}>
-  <span class="card-name">
-    <Image src={iconOf(app.id)} alt="" width={36} height={36} densities={[1, 2]} />
-    {app.name}
-    {!app.storeUrl && <small>{labels.soon}</small>}
+  <span class="card-face">
+    <span class="card-name">
+      <Image src={iconOf(app.id)} alt="" width={36} height={36} densities={[1, 2]} />
+      {app.name}
+      {!app.storeUrl && <small>{labels.soon}</small>}
+    </span>
+    <span class="card-line">{app.headline.map((line) => <span class="line">{line}</span>)}</span>
+    <span class="card-phone"><Image src={screenOf(app.id)} alt="" width={300} densities={[1, 2]} quality={80} /></span>
   </span>
-  <span class="card-line">{app.headline.map((line) => <span class="line">{line}</span>)}</span>
-  <span class="card-phone"><Image src={screenOf(app.id)} alt="" width={300} densities={[1, 2]} quality={80} /></span>
+  <span class="card-prop"><Image src={propOf(app.id)} alt="" width={240} densities={[1, 2]} quality={80} /></span>
   <svg class="card-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 </a>

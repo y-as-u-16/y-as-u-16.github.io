@@ -32,7 +32,7 @@ npm run dev
 
 1. `src/data/apps.ts` の `AppId` と `apps` に加える。`storeUrl` を書かないと「近日公開」になる。`contents` を書くと、説明の下に名前が並ぶ。`isFeatured: true` ならトップページの大きな場面、無ければ「ほかのアプリ」のカードになる。どちらも紹介ページ `/apps/<id>/` ができる
 2. `src/assets/apps/` に、アイコン `<id>.jpg` と画面の画像 `<id>-screen.png` を置く。画面の画像は、いまある物と同じ縦横比にする（3D のスマホの画面の比が決まっているため）
-3. `src/scripts/three/scenes.ts` の `sceneFactories` に、3D の場面を加える
+3. `src/scripts/three/scenes.ts` の `sceneFactories` に 3D の場面を、`propFactories` にカードから飛び出す小物を加える。`npm run props` で、小物の画像 `<id>-prop.png` ができる（Google Chrome が要る）
 4. 背景と文字の色は、`apps.ts` の `colors` に書く。背景が暗いときは `onDark: true` も書く
 
 ## プライバシーポリシーを足す
@@ -51,5 +51,6 @@ npm run dev
 | `npm test` | ユニットテスト |
 | `npm run budget` | 通信量の上限（全体 1.2 MiB、JS 0.62 MiB）と、必要なページがあるか。先に `npm run build` を実行する |
 | `npm run budget:browser` | 描画回数・表示の速さ・ずれの上限。先に `npm run build` を実行する。Google Chrome が要る |
+| `npm run props` | カードから飛び出す小物の画像を、3D から書き出し直す。小物の形や色を変えたときに実行する |
 
 `main` に入ると、GitHub Actions が検査してから GitHub Pages に公開する。

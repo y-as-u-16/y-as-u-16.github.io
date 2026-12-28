@@ -11,3 +11,5 @@ const pick = (name: string): ImageMetadata => {
 
 export const iconOf = (id: AppId): ImageMetadata => pick(`${id}.jpg`)
 export const screenOf = (id: AppId): ImageMetadata => pick(`${id}-screen.png`)
+/** npm run props で、3D の小物から書き出した画像。 */
+export const propOf = (id: AppId): ImageMetadata => pick(`${id}-prop.png`)

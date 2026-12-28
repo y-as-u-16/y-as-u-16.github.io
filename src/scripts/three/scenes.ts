@@ -39,7 +39,7 @@ function phoneWith(context: SceneContext, prop: THREE.Object3D, sway: (time: num
 
 const MONTHS = 12
 
-function createSubscriptionScene(context: SceneContext): Model {
+function createEmblem(): { emblem: THREE.Group; coin: THREE.Group } {
   const coin = createCoin()
   const track = mesh(new THREE.TorusGeometry(1.32, 0.13, 20, 100), material('#5fbf90', 0.6))
   const arcLength = Math.PI * 1.25
@@ -47,7 +47,12 @@ function createSubscriptionScene(context: SceneContext): Model {
   arc.rotation.z = Math.PI / 2 - arcLength
   const caps = [0, arcLength].map((angle) => mesh(new THREE.SphereGeometry(0.17, 24, 16), arc.material as THREE.Material, Math.cos(angle) * 1.32, Math.sin(angle) * 1.32))
   arc.add(...caps)
-  const emblem = place(new THREE.Group().add(coin, track, arc), [1.2, -1.1, 1.1], 1, [0.08, -0.35, 0])
+  return { emblem: new THREE.Group().add(coin, track, arc), coin }
+}
+
+function createSubscriptionScene(context: SceneContext): Model {
+  const { emblem, coin } = createEmblem()
+  place(emblem, [1.2, -1.1, 1.1], 1, [0.08, -0.35, 0])
 
   const coinShape = bake(createCoin, 0.62)
   const coinSurface = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.3 })
@@ -87,6 +92,23 @@ function createCardScene(context: SceneContext): Model {
       fan.rotation.y = -0.3 + Math.sin(time * 0.6) * 0.14
     },
   }
+}
+
+function createFan(): THREE.Group {
+  const cards = createCards()
+  cards.forEach((card, i) => {
+    card.rotation.z = CARD_TILTS[i]!
+  })
+  return new THREE.Group().add(...cards)
+}
+
+/** カードから飛び出す画像にするときの、小物と向き。 */
+export const propFactories: Record<AppId, () => THREE.Object3D> = {
+  basematch: () => place(createBall(), [0, 0, 0], 1, [0.35, -0.3, 0.25]),
+  cookory: () => place(createBook(), [0, 0, 0], 1, [0.22, -0.5, -0.16]),
+  subslife: () => place(createEmblem().emblem, [0, 0, 0], 1, [0.16, -0.5, 0.06]),
+  liftra: () => place(createDumbbell(), [0, 0, 0], 1, [0.3, 0.5, -0.3]),
+  asobento: () => place(createFan(), [0, 0, 0], 1, [0.12, -0.4, 0]),
 }
 
 export const sceneFactories: Record<SceneId, (context: SceneContext) => Model> = {
