@@ -3,7 +3,7 @@ import type { AppId } from '../../data/apps'
 import type { WorkId } from '../../data/home'
 import { createGallery } from './gallery'
 import { createPhone } from './phone'
-import { createBall, createBook, createCoin, createDumbbell } from './props'
+import { createBall, createBook, createCards, createCoin, createDumbbell } from './props'
 import { bake, material, mesh, type Model } from './shapes'
 import { createTerrain } from './terrain'
 
@@ -71,6 +71,24 @@ function createSubscriptionScene(context: SceneContext): Model {
   }
 }
 
+// アプリのアイコンと同じ傾き。後ろのカードから順に並ぶ。
+const CARD_TILTS = [-0.38, -0.07, 0.23]
+
+function createCardScene(context: SceneContext): Model {
+  const cards = createCards()
+  const fan = place(new THREE.Group().add(...cards), [0.72, -2.4, 1.1], 0.9, [0.06, -0.3, 0])
+  return {
+    root: new THREE.Group().add(createStandingPhone(context), fan),
+    tick(time) {
+      const spread = 1 + Math.sin(time * 0.9) * 0.22
+      cards.forEach((card, i) => {
+        card.rotation.z = CARD_TILTS[i]! * spread
+      })
+      fan.rotation.y = -0.3 + Math.sin(time * 0.6) * 0.14
+    },
+  }
+}
+
 export const sceneFactories: Record<SceneId, (context: SceneContext) => Model> = {
   basematch: (context) =>
     phoneWith(context, place(createBall(), [1.1, -1.15, 1.15], 1.02, [0.35, -0.3, 0.25]), (t) => [t * 0.25, t * 0.4, 0]),
@@ -83,6 +101,7 @@ export const sceneFactories: Record<SceneId, (context: SceneContext) => Model> =
       Math.sin(t * 0.6) * 0.22,
       Math.sin(t * 1.1) * 0.08,
     ]),
+  asobento: createCardScene,
   map: createTerrain,
   photo: createGallery,
 }

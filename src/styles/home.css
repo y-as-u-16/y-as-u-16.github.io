@@ -54,6 +54,7 @@ section, footer { position: relative; }
 .desc { max-width: 24em; font-size: clamp(18px, 1.5vw, 23px); }
 h2 + .desc { margin-top: 32px; }
 .meta { margin-top: 12px; font-size: 14px; }
+.contents { display: flex; flex-wrap: wrap; gap: 0 1.2em; max-width: 30em; margin-top: 12px; padding: 0; font-size: 14px; list-style: none; }
 .flat-screen { display: none; }
 
 .cta { display: inline-flex; align-items: center; min-height: 58px; margin-top: 32px; padding: 0 32px; border-radius: 99px; background: var(--ink); color: var(--paper); font-size: 17px; text-decoration: none; transition: transform 0.2s; }
@@ -67,6 +68,7 @@ a.cta:hover { transform: scale(1.05); }
 #cookory { background: #f0673a; color: #1c0c05; }
 #subslife { background: #8ce4b4; color: #0c2f22; }
 #liftra { background: #dfe5ea; }
+#asobento { background: #d8f26b; color: #16201d; }
 #map { background: #2349e0; color: var(--paper); }
 #photo { background: #ffa9bd; color: #2a0a14; }
 

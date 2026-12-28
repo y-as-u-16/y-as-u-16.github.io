@@ -25,6 +25,7 @@ const texture = await getImage({ src: screen, width: Math.min(800, screen.width)
     <Headline lines={app.headline} />
     <p class="name"><Image src={pick(`${app.id}.jpg`)} alt="" width={44} height={44} densities={[1, 2]} />{app.name}</p>
     <p class="desc">{app.description}</p>
+    {app.contents && <ul class="contents">{app.contents.map((item) => <li>{item}</li>)}</ul>}
     {
       app.storeUrl ? (
         <a class="cta" href={app.storeUrl} target="_blank" rel="noopener" aria-label={`${app.name}を ${labels.store}`}>

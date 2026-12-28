@@ -18,6 +18,18 @@ export function mesh(geometry: THREE.BufferGeometry, surface: THREE.Material, x 
   return result
 }
 
+const HALF_TURN = Math.PI
+
+export function roundedRect(width: number, height: number, radius: number): THREE.Shape {
+  const x = width / 2 - radius
+  const y = height / 2 - radius
+  return new THREE.Shape()
+    .absarc(x, -y, radius, -HALF_TURN / 2, 0)
+    .absarc(x, y, radius, 0, HALF_TURN / 2)
+    .absarc(-x, y, radius, HALF_TURN / 2, HALF_TURN)
+    .absarc(-x, -y, radius, HALF_TURN, HALF_TURN * 1.5)
+}
+
 export function merge(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
   const merged = mergeGeometries(parts)
   if (!merged) throw new Error('形をまとめられません')

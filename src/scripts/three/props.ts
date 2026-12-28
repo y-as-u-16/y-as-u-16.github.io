@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { material, merge, mesh, type ModelFactory } from './shapes'
+import { material, merge, mesh, roundedRect, type ModelFactory } from './shapes'
 
 const FULL_TURN = Math.PI * 2
 
@@ -26,16 +26,20 @@ export const createCube: ModelFactory = (detail = 1) => new THREE.Group().add(me
 export const createOrb: ModelFactory = (detail = 1) =>
   new THREE.Group().add(mesh(new THREE.SphereGeometry(1, steps(64, detail), steps(48, detail)), paint()))
 
+/** 角の向きは、30度を1とした数で、左回りの順に渡す。 */
+const roundedTriangle = (reach: number, corner: number, sixths: readonly [number, number, number]): THREE.Shape =>
+  sixths.reduce((shape, sixth) => {
+    const angle = (sixth * Math.PI) / 6
+    return shape.absarc(Math.cos(angle) * reach, Math.sin(angle) * reach, corner, angle - Math.PI / 3, angle + Math.PI / 3)
+  }, new THREE.Shape())
+
 export const PRISM = { radius: 1.4, depth: 1.5 } as const
 
 export const createPrism: ModelFactory = (detail = 1) => {
   const corner = 0.1
   const bevel = 0.08
   const reach = PRISM.radius - 2 * (corner + bevel)
-  const triangle = [-5, -1, 3].reduce((shape, sixth) => {
-    const angle = (sixth * Math.PI) / 6
-    return shape.absarc(Math.cos(angle) * reach, Math.sin(angle) * reach, corner, angle - Math.PI / 3, angle + Math.PI / 3)
-  }, new THREE.Shape())
+  const triangle = roundedTriangle(reach, corner, [-5, -1, 3])
   const depth = PRISM.depth - bevel * 2
   const geometry = new THREE.ExtrudeGeometry(triangle, {
     depth,
@@ -122,6 +126,22 @@ export const createCoin: ModelFactory = (detail = 1) => {
     }
   }
   return group
+}
+
+const CARD = { width: 1.4, height: 2, radius: 0.28, gap: 0.16 } as const
+
+/** 重ねて扇のように開くカード。後ろから順に並べて返すので、呼び出し側で傾ける。 */
+export const createCards = (): THREE.Group[] => {
+  const bevel = { bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 3, curveSegments: 16 }
+  const shape = new THREE.ExtrudeGeometry(roundedRect(CARD.width, CARD.height, CARD.radius), { depth: 0.05, ...bevel })
+  const cards = ['#0b5d4e', '#ff8a5b', '#f7f7f2'].map((color, i) => {
+    // 下の端を軸にして開くように、カードを上へずらしておく。
+    return new THREE.Group().add(mesh(shape, material(color, 0.5), 0, CARD.height / 2, i * CARD.gap))
+  })
+  const mark = new THREE.ExtrudeGeometry(roundedTriangle(0.36, 0.07, [-4, 0, 4]), { depth: 0.02, ...bevel })
+  const front = cards[cards.length - 1]!
+  front.add(mesh(mark, material('#0b5d4e', 0.5), 0, CARD.height / 2, (cards.length - 1) * CARD.gap + 0.08))
+  return cards
 }
 
 const plates = [

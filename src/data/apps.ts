@@ -1,10 +1,12 @@
-export type AppId = 'basematch' | 'cookory' | 'subslife' | 'liftra'
+export type AppId = 'basematch' | 'cookory' | 'subslife' | 'liftra' | 'asobento'
 
 export interface AppEntry {
   id: AppId
   name: string
   headline: readonly string[]
   description: string
+  /** 説明の下に小さく並べる、入っている物の名前。 */
+  contents?: readonly string[]
   storeUrl?: string
   onDark?: boolean
 }
@@ -37,5 +39,12 @@ export const apps: readonly AppEntry[] = [
     headline: ['それ、', 'まだ払ってる？'],
     description: 'サブスクは毎月いくらか、次の支払いはいつか。毎日の支出も一緒に。',
     storeUrl: 'https://apps.apple.com/jp/app/id6747109306',
+  },
+  {
+    id: 'asobento',
+    name: 'アソベント',
+    headline: ['めくって選ぶ、', 'ミニゲーム集。'],
+    description: 'ブロック落としもナンプレも、これ1本に。カードをめくって、今の気分で選べます。',
+    contents: ['ブロック落とし', 'カラーチェイン', 'とりジャンプ', 'ブロック崩し', 'ナンプレ', 'スネーク', 'マインスイーパー', 'メモリーカード', '2048', '15パズル'],
   },
 ]

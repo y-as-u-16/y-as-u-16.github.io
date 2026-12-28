@@ -1,17 +1,5 @@
 import * as THREE from 'three'
-import { material, mesh } from './shapes'
-
-const HALF_TURN = Math.PI
-
-function roundedRect(width: number, height: number, radius: number): THREE.Shape {
-  const x = width / 2 - radius
-  const y = height / 2 - radius
-  return new THREE.Shape()
-    .absarc(x, -y, radius, -HALF_TURN / 2, 0)
-    .absarc(x, y, radius, 0, HALF_TURN / 2)
-    .absarc(-x, y, radius, HALF_TURN / 2, HALF_TURN)
-    .absarc(-x, -y, radius, HALF_TURN, HALF_TURN * 1.5)
-}
+import { material, mesh, roundedRect } from './shapes'
 
 export function createPhone(screenUrl: string, onLoad: (texture: THREE.Texture) => void): THREE.Group {
   const width = 2.2

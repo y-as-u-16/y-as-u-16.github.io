@@ -30,7 +30,7 @@ npm run dev
 
 ## アプリを足す
 
-1. `src/data/apps.ts` の `AppId` と `apps` に加える。`storeUrl` を書かないと「近日公開」になる
+1. `src/data/apps.ts` の `AppId` と `apps` に加える。`storeUrl` を書かないと「近日公開」になる。`contents` を書くと、説明の下に名前が並ぶ
 2. `src/assets/apps/` に、アイコン `<id>.jpg` と画面の画像 `<id>-screen.png` を置く。画面の画像は、いまある物と同じ縦横比にする（3D のスマホの画面の比が決まっているため）
 3. `src/scripts/three/scenes.ts` の `sceneFactories` に、3D の場面を加える
 4. `src/styles/home.css` に、`#<id>` の背景色を加える。背景が暗いときは、同じ行に `color: var(--paper)`、`apps.ts` に `onDark: true` も書く
