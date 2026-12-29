@@ -4,7 +4,7 @@ export const liftra: PrivacyPolicy = {
   appId: 'liftra',
   slug: 'liftra',
   lead: 'iPhone・Apple Watch アプリ「Liftra」での、情報の扱いを説明します。バージョン 1.0.0 以降が対象です。',
-  effectiveDate: '2026年12月26日',
+  effectiveDate: '2026年12月29日',
   sections: [
     {
       heading: 'アプリに入力した記録',
@@ -22,7 +22,7 @@ export const liftra: PrivacyPolicy = {
     {
       heading: '広告',
       paragraphs: [
-        '無料で提供するため、Google の広告サービス AdMob の広告を表示します。広告の表示、効果の測定、不正の防止、サービスの改善のために、Google が次の情報を集めて使うことがあります。',
+        '無料で提供するため、Google の広告サービス AdMob の広告を表示します。「Liftra 広告オフ」に登録している間は、表示しません。広告の表示、効果の測定、不正の防止、サービスの改善のために、Google が次の情報を集めて使うことがあります。',
       ],
       items: [
         'IP アドレスと、そこから推定したおおまかな位置',
@@ -42,11 +42,26 @@ export const liftra: PrivacyPolicy = {
       paragraphs: [
         '最初のトレーニングを終えるまで、広告は表示せず、同意やトラッキングの確認もしません。そのあと、必要な地域では同意を、続けてトラッキングの許可を確認してから、広告を始めます。同意しなかった場合、トラッキングの許可は確認しません。',
         'どちらを断っても、アプリのすべての機能を使えます。その場合も、広告が表示されることや、IP アドレスなど一部の情報が使われることがあります。',
+        '「Liftra 広告オフ」に登録している間は、広告を表示せず、同意やトラッキングの確認もしません。アプリを開いたときに登録中なら、広告のサービスも始めません。広告が始まったあとに登録した場合、広告はすぐに消えますが、広告のサービスは、アプリを終了するまで動いていることがあります。登録が終わると、広告は元に戻ります。',
       ],
       items: [
         'トラッキングの許可: 確認に答えたあとは、iPhone の「設定」→「プライバシーとセキュリティ」→「トラッキング」で変えられます。',
-        'ヨーロッパなどでの同意: アプリの「設定」→「広告のプライバシー設定」で、あとから変えられます。この項目は、同意の確認が必要な地域でだけ、最初のトレーニングを終えたあとに表示されます。',
+        'ヨーロッパなどでの同意: アプリの「設定」→「広告のプライバシー設定」で、あとから変えられます。この項目は、同意の確認が必要な地域でだけ、最初のトレーニングを終えたあとに表示されます。「Liftra 広告オフ」に登録している間は、表示されないことがあります。',
       ],
+    },
+    {
+      heading: '広告オフの購入',
+      paragraphs: [
+        'アプリ内の広告を消す、月額のサブスクリプション「Liftra 広告オフ」を用意しています。登録しなくても、アプリのすべての機能を使えます。',
+      ],
+      items: [
+        '支払い: Apple が処理します。カード番号などの支払いの情報は、アプリにも開発者にも届きません。',
+        'アプリが確かめること: 登録中かどうかを、Apple の仕組みを使って確かめます。確かめた結果を、アプリが開発者や広告の会社に送ることはありません。',
+        '端末に保存するもの: 登録中かどうかだけです。次にアプリを開いたとき、すぐに広告を消しておくために使います。',
+        '開発者に届くもの: 登録や売上についての Apple からの報告です。国や地域、Apple が付けた購読者の番号などが含まれますが、名前や連絡先は含まれません。',
+      ],
+      note: '購入の情報を Apple がどう扱うかは、Apple の説明をご覧ください。',
+      links: [{ label: 'App Store とプライバシー（Apple）', href: 'https://www.apple.com/legal/privacy/data/ja/app-store/' }],
     },
     {
       heading: 'ヘルスケアとの連携',
@@ -98,6 +113,7 @@ export const liftra: PrivacyPolicy = {
         '写真に保存した画像と、共有やコピーで渡した内容',
         '端末のバックアップに含まれた記録は、バックアップを消すまで残ることがあります。',
         'Google が集めた情報。保存期間と消し方は、Google のプライバシーポリシーをご覧ください。',
+        '「Liftra 広告オフ」の登録と、Apple にある購入の記録。アプリを消しても解約にはなりません。解約は、iPhone の「設定」→自分の名前→「サブスクリプション」からできます。',
       ],
     },
     {
@@ -108,7 +124,7 @@ export const liftra: PrivacyPolicy = {
   english: {
     appName: 'Liftra',
     lead: 'This policy explains how information is handled in Liftra, an app for iPhone and Apple Watch. It covers version 1.0.0 and later.',
-    effectiveDate: 'December 26, 2026',
+    effectiveDate: 'December 29, 2026',
     sections: [
       {
         heading: 'Records you enter in the app',
@@ -126,7 +142,7 @@ export const liftra: PrivacyPolicy = {
       {
         heading: 'Ads',
         paragraphs: [
-          'To keep the app free, it shows ads from AdMob, an advertising service by Google. Google may collect and use the following information to show ads, measure their performance, prevent fraud, and improve its services.',
+          'To keep the app free, it shows ads from AdMob, an advertising service by Google. It does not show them while you are subscribed to Liftra Ad-Free. Google may collect and use the following information to show ads, measure their performance, prevent fraud, and improve its services.',
         ],
         items: [
           'Your IP address and the approximate location estimated from it',
@@ -146,11 +162,26 @@ export const liftra: PrivacyPolicy = {
         paragraphs: [
           'Until you finish your first workout, the app shows no ads and does not ask for consent or permission to track. After that, it asks for your consent where it is required, followed by permission to track, before ads start. If you do not consent, it does not ask for permission to track.',
           'You can use every feature of the app even if you decline one or both. Ads may still be shown in that case, and some information, such as your IP address, may be used.',
+          'While you are subscribed to Liftra Ad-Free, the app shows no ads and does not ask for consent or permission to track. If you are already subscribed when you open the app, it does not start the ad service either. If you subscribe after ads have started, they disappear right away, but the ad service may keep running until you quit the app. Ads return when your subscription ends.',
         ],
         items: [
           'Permission to track: Once you have answered the request, you can change this on your iPhone in Settings > Privacy & Security > Tracking.',
-          'Consent in Europe and some other regions: You can change this later in the app under Settings > Ad Privacy Settings. This item appears only in regions where consent is required, after you finish your first workout.',
+          'Consent in Europe and some other regions: You can change this later in the app under Settings > Ad Privacy Settings. This item appears only in regions where consent is required, after you finish your first workout. It may not appear while you are subscribed to Liftra Ad-Free.',
         ],
+      },
+      {
+        heading: 'Ad-free subscription',
+        paragraphs: [
+          'Liftra Ad-Free is a monthly subscription that removes the ads in the app. You can use every feature of the app without subscribing.',
+        ],
+        items: [
+          'Payment: Apple processes your payment. Payment details such as your card number never reach the app or the developer.',
+          'What the app checks: The app uses Apple technology to check whether you are subscribed. It never sends the result to the developer or to advertising companies.',
+          'What is stored on your device: only whether you are subscribed. This keeps ads off right away the next time you open the app.',
+          'What the developer receives: reports from Apple about subscriptions and sales. They include details such as the country or region and a subscriber number assigned by Apple, but not your name or contact details.',
+        ],
+        note: 'To learn how Apple handles purchase information, see the explanation from Apple.',
+        links: [{ label: 'App Store & Privacy (Apple)', href: 'https://www.apple.com/legal/privacy/data/en/app-store/' }],
       },
       {
         heading: 'Apple Health',
@@ -202,6 +233,7 @@ export const liftra: PrivacyPolicy = {
           'Images saved to Photos, and anything you shared or copied',
           'Records included in a device backup may remain until you delete the backup.',
           'Information collected by Google. To learn how long Google keeps it and how to delete it, see the Google Privacy Policy.',
+          'Your Liftra Ad-Free subscription and the purchase records held by Apple. Deleting the app does not cancel your subscription. To cancel, open the Settings app on your iPhone, tap your name, then Subscriptions.',
         ],
       },
       {
