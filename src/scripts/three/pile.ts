@@ -1,7 +1,7 @@
-import { Body, Box, Cylinder, Plane, Quaternion, SAPBroadphase, Sphere, Vec3, World, type Shape } from 'cannon-es'
+import { Body, Box, ConvexPolyhedron, Cylinder, Plane, Quaternion, SAPBroadphase, Sphere, Vec3, World, type Shape } from 'cannon-es'
 import * as THREE from 'three'
 import { planDrops, type Drop, type DropKind, type PileArea } from './drops'
-import { createBall, createBook, createCoin, createCube, createDumbbell, createOrb, createPrism, PRISM } from './props'
+import { createBall, createBook, createCoin, createCube, createDumbbell, createFan, createOrb, createPrism, FAN, PRISM } from './props'
 import { bake, type ModelFactory } from './shapes'
 
 type Collider = [shape: Shape, offset?: Vec3, orientation?: Quaternion]
@@ -16,6 +16,20 @@ const FACE_SIDE = turned(0, 0, 1, Math.PI / 2)
 const APEX_UP = turned(1, 0, 0, -Math.PI / 2)
 const CYLINDER_SIDES = 10
 const PRISM_SIDES = 3
+
+// 四角い箱で囲むと、扇の下の角に何も無いすき間ができ、ほかの小物が浮いて見える。
+export function createFanCollider(scale: number): ConvexPolyhedron {
+  const { outline, halfDepth } = FAN
+  const vertices = [-halfDepth, halfDepth].flatMap((z) => outline.map(([x, y]) => new Vec3(x * scale, y * scale, z * scale)))
+  const count = outline.length
+  const front = outline.map((_, i) => count + i)
+  const back = outline.map((_, i) => count - 1 - i)
+  const sides = outline.map((_, i) => {
+    const next = (i + 1) % count
+    return [i, next, count + next, count + i]
+  })
+  return new ConvexPolyhedron({ vertices, faces: [front, back, ...sides] })
+}
 
 interface Kind {
   create: ModelFactory
@@ -57,6 +71,7 @@ const kinds: Record<DropKind, Kind> = {
     surface: { roughness: 0.42, clearcoat: 0.8, clearcoatRoughness: 0.18 },
     colliders: (s) => [-1, 1].map((side) => [new Cylinder(0.92 * s, 0.92 * s, 0.48 * s, CYLINDER_SIDES), new Vec3(1.23 * side * s, 0, 0), FACE_SIDE]),
   },
+  cards: { create: createFan, surface: { roughness: 0.5 }, colliders: (s) => [[createFanCollider(s)]] },
 }
 
 // これより粗いと、速く落ちるコインがボールにめり込んだまま戻らない。

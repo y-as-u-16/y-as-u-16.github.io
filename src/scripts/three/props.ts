@@ -129,19 +129,49 @@ export const createCoin: ModelFactory = (detail = 1) => {
 }
 
 const CARD = { width: 1.4, height: 2, radius: 0.28, gap: 0.16 } as const
+const CARD_GREEN = '#0b5d4e'
+const CARD_WHITE = '#f7f7f2'
+
+const cardBevel = (detail: number) =>
+  ({ bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: detail < 1 ? 1 : 3, curveSegments: steps(16, detail) }) as const
+
+const createCardMark = (color: string, z: number, detail: number): THREE.Mesh => {
+  const triangle = roundedTriangle(0.36, 0.07, [-4, 0, 4])
+  const geometry = new THREE.ExtrudeGeometry(triangle, { depth: 0.02, ...cardBevel(detail) })
+  return mesh(geometry, material(color, 0.5), 0, CARD.height / 2, z)
+}
 
 /** 重ねて扇のように開くカード。後ろから順に並べて返すので、呼び出し側で傾ける。 */
-export const createCards = (): THREE.Group[] => {
-  const bevel = { bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 3, curveSegments: 16 }
-  const shape = new THREE.ExtrudeGeometry(roundedRect(CARD.width, CARD.height, CARD.radius), { depth: 0.05, ...bevel })
-  const cards = ['#0b5d4e', '#ff8a5b', '#f7f7f2'].map((color, i) => {
+export const createCards = (detail = 1): THREE.Group[] => {
+  const shape = new THREE.ExtrudeGeometry(roundedRect(CARD.width, CARD.height, CARD.radius), { depth: 0.05, ...cardBevel(detail) })
+  const cards = [CARD_GREEN, '#ff8a5b', CARD_WHITE].map((color, i) => {
     // 下の端を軸にして開くように、カードを上へずらしておく。
     return new THREE.Group().add(mesh(shape, material(color, 0.5), 0, CARD.height / 2, i * CARD.gap))
   })
-  const mark = new THREE.ExtrudeGeometry(roundedTriangle(0.36, 0.07, [-4, 0, 4]), { depth: 0.02, ...bevel })
-  const front = cards[cards.length - 1]!
-  front.add(mesh(mark, material('#0b5d4e', 0.5), 0, CARD.height / 2, (cards.length - 1) * CARD.gap + 0.08))
+  cards.at(-1)!.add(createCardMark(CARD_GREEN, (cards.length - 1) * CARD.gap + 0.08, detail))
   return cards
+}
+
+/** アプリのアイコンと同じ傾き。後ろのカードから順に並ぶ。 */
+export const CARD_TILTS = [-0.38, -0.07, 0.23] as const
+
+/** 扇の輪郭（左下から左回り）と厚み。扇の中心を原点とし、当たり判定にも使う。 */
+export const FAN = {
+  center: [0.12, 0.95, 0.185],
+  outline: [[-0.8, -1.05], [0.54, -1.16], [1.26, 0.64], [0.04, 1.18], [-1.24, 0.86]],
+  halfDepth: 0.26,
+} as const
+
+export const createFan: ModelFactory = (detail = 1) => {
+  const [x, y, z] = FAN.center
+  const cards = createCards(detail)
+  // 裏向きに積もっても、何のカードか分かるようにする。
+  cards[0]!.add(createCardMark(CARD_WHITE, -0.05, detail))
+  cards.forEach((card, i) => {
+    card.rotation.z = CARD_TILTS[i]!
+    card.position.set(-x, -y, -z)
+  })
+  return new THREE.Group().add(...cards)
 }
 
 const plates = [

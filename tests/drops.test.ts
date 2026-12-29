@@ -26,13 +26,13 @@ describe('planDrops', () => {
     const countOf = (wanted: string) => kinds.filter((kind) => kind === wanted).length
 
     expect(countOf('ball')).toBeGreaterThan(0)
-    expect(['book', 'coin', 'dumbbell'].every((kind) => countOf(kind) > countOf('ball'))).toBe(true)
+    expect(['book', 'coin', 'dumbbell', 'cards'].every((kind) => countOf(kind) > countOf('ball'))).toBe(true)
   })
 
-  test('7種類すべてを、落ちる時刻の順に並べる', () => {
+  test('8種類すべてを、落ちる時刻の順に並べる', () => {
     const drops = planDrops(desktop)
 
-    expect(new Set(drops.map(({ kind }) => kind))).toEqual(new Set(['cube', 'prism', 'orb', 'ball', 'book', 'coin', 'dumbbell']))
+    expect(new Set(drops.map(({ kind }) => kind))).toEqual(new Set(['cube', 'prism', 'orb', 'ball', 'book', 'coin', 'dumbbell', 'cards']))
     expect(drops.map(({ at }) => at)).toEqual(drops.map(({ at }) => at).toSorted((a, b) => a - b))
   })
 
@@ -45,6 +45,13 @@ describe('planDrops', () => {
 
   test.each([desktop, phone])('左右の壁の内側に落とす', (area) => {
     expect(planDrops(area).every(({ x }) => Math.abs(x) < area.halfWidth)).toBe(true)
+  })
+
+  test.each([
+    { area: desktop, total: 58 },
+    { area: phone, total: 32 },
+  ])('種類を足しても、全体の数は $total 個のまま', ({ area, total }) => {
+    expect(planDrops(area)).toHaveLength(total)
   })
 
   test('同じ広さなら毎回同じ並びになる', () => {

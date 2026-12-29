@@ -3,7 +3,7 @@ import type { AppId } from '../../data/apps'
 import type { WorkId } from '../../data/home'
 import { createGallery } from './gallery'
 import { createPhone } from './phone'
-import { createBall, createBook, createCards, createCoin, createDumbbell } from './props'
+import { CARD_TILTS, createBall, createBook, createCards, createCoin, createDumbbell, createFan } from './props'
 import { bake, material, mesh, type Model } from './shapes'
 import { createTerrain } from './terrain'
 
@@ -76,9 +76,6 @@ function createSubscriptionScene(context: SceneContext): Model {
   }
 }
 
-// アプリのアイコンと同じ傾き。後ろのカードから順に並ぶ。
-const CARD_TILTS = [-0.38, -0.07, 0.23]
-
 function createCardScene(context: SceneContext): Model {
   const cards = createCards()
   const fan = place(new THREE.Group().add(...cards), [0.72, -2.4, 1.1], 0.9, [0.06, -0.3, 0])
@@ -92,14 +89,6 @@ function createCardScene(context: SceneContext): Model {
       fan.rotation.y = -0.3 + Math.sin(time * 0.6) * 0.14
     },
   }
-}
-
-function createFan(): THREE.Group {
-  const cards = createCards()
-  cards.forEach((card, i) => {
-    card.rotation.z = CARD_TILTS[i]!
-  })
-  return new THREE.Group().add(...cards)
 }
 
 /** カードから飛び出す画像にするときの、小物と向き。 */

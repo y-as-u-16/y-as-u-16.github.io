@@ -1,4 +1,4 @@
-export type DropKind = 'cube' | 'prism' | 'orb' | 'ball' | 'book' | 'coin' | 'dumbbell'
+export type DropKind = 'cube' | 'prism' | 'orb' | 'ball' | 'book' | 'coin' | 'dumbbell' | 'cards'
 
 export interface Drop {
   at: number
@@ -23,6 +23,7 @@ const mix: readonly { kind: DropKind; share: number; min: number; max: number }[
   { kind: 'cube', share: 10, min: 0.3, max: 0.4 },
   { kind: 'book', share: 20, min: 0.38, max: 0.5 },
   { kind: 'prism', share: 10, min: 0.34, max: 0.44 },
+  { kind: 'cards', share: 20, min: 0.44, max: 0.56 },
   { kind: 'coin', share: 24, min: 0.55, max: 0.78 },
   { kind: 'orb', share: 9, min: 0.3, max: 0.4 },
   { kind: 'dumbbell', share: 18, min: 0.4, max: 0.52 },

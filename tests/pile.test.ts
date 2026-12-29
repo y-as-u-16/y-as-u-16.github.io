@@ -1,7 +1,9 @@
 import * as THREE from 'three'
 import { describe, expect, test } from 'vitest'
 import type { DropKind, PileArea } from '../src/scripts/three/drops'
-import { createPile } from '../src/scripts/three/pile'
+import { createFanCollider, createPile } from '../src/scripts/three/pile'
+import { createFan } from '../src/scripts/three/props'
+import { bake } from '../src/scripts/three/shapes'
 
 const BALL_RADIUS = 1.25
 const ORB_RADIUS = 1
@@ -29,6 +31,23 @@ const placedItems = (mesh: THREE.Object3D | undefined): Placed[] => {
     return { position: new THREE.Vector3().setFromMatrixPosition(matrix), scale: new THREE.Vector3().setFromMatrixScale(matrix).x }
   })
 }
+
+const pointsOf = (geometry: THREE.BufferGeometry): THREE.Vector3[] => {
+  const position = geometry.getAttribute('position') as THREE.BufferAttribute
+  return Array.from({ length: position.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(position, i))
+}
+
+const placedShapes = (mesh: THREE.Object3D | undefined): THREE.Vector3[][] => {
+  if (!(mesh instanceof THREE.InstancedMesh)) throw new Error('山の部品がありません')
+  return Array.from({ length: mesh.count }, (_, i) => {
+    const matrix = new THREE.Matrix4()
+    mesh.getMatrixAt(i, matrix)
+    return pointsOf(mesh.geometry.clone().applyMatrix4(matrix))
+  })
+}
+
+const reachTo = (points: readonly { x: number; y: number }[], angle: number): number =>
+  points.reduce((reach, { x, y }) => Math.max(reach, x * Math.cos(angle) + y * Math.sin(angle)), -Infinity)
 
 const firstOf = (mesh: THREE.Object3D | undefined): { matrix: THREE.Matrix4; geometry: THREE.BufferGeometry } => {
   if (!(mesh instanceof THREE.InstancedMesh)) throw new Error('山の部品がありません')
@@ -62,6 +81,37 @@ describe('createPile', () => {
     expect(orbs.length).toBeGreaterThan(0)
     expect(deepestSink(orbs, ORB_RADIUS, itemsOf('cube'), CUBE_HALF)).toBeLessThan(0.05)
     expect(deepestSink(orbs, ORB_RADIUS, [...itemsOf('book'), ...itemsOf('coin')])).toBeLessThan(0)
+  })
+
+  test.each(areas)('カードの端まで、丸い物・床・左右の壁にめり込まない: 幅 $halfWidth 量 $amount', (area) => {
+    const { pile, itemsOf } = settledPile(area)
+    const shapes = placedShapes(pile.group.getObjectByName('cards'))
+    const points = shapes.flat()
+    const rounds = [
+      ...itemsOf('ball').map(({ position, scale }) => ({ position, radius: BALL_RADIUS * scale })),
+      ...itemsOf('orb').map(({ position, scale }) => ({ position, radius: ORB_RADIUS * scale })),
+    ]
+    const sinks = rounds.map(({ position, radius }) => radius - points.reduce((nearest, point) => Math.min(nearest, point.distanceTo(position)), Infinity))
+
+    expect(shapes.length).toBeGreaterThan(0)
+    expect(Math.max(...sinks)).toBeLessThan(0.03)
+    expect(points.every(({ y }) => y > -0.05)).toBe(true)
+    expect(points.every(({ x }) => Math.abs(x) < area.halfWidth + 0.05)).toBe(true)
+  })
+
+  test('カードの当たり判定が、見た目の輪郭・厚みとそろっている', () => {
+    const { vertices, faces, faceNormals } = createFanCollider(1)
+    const points = pointsOf(bake(createFan, 1))
+    const gaps = Array.from({ length: 72 }, (_, i) => {
+      const angle = (i / 72) * Math.PI * 2
+      return reachTo(vertices, angle) - reachTo(points, angle)
+    })
+    const depthOf = (list: readonly { z: number }[]) => list.reduce((depth, { z }) => Math.max(depth, Math.abs(z)), 0)
+
+    expect(Math.min(...gaps)).toBeGreaterThan(-0.06)
+    expect(Math.max(...gaps)).toBeLessThan(0.12)
+    expect(Math.abs(depthOf(vertices) - depthOf(points))).toBeLessThan(0.02)
+    expect(faces.every(([first], i) => faceNormals[i]!.dot(vertices[first!]!) > 0)).toBe(true)
   })
 
   test.each([...areas, tiltProneArea])('大きな四角と三角は正面を向いて床に立ち、丸は四角の上に乗る: 幅 $halfWidth 量 $amount', (area) => {
