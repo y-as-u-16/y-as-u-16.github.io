@@ -55,6 +55,7 @@ export const apps: readonly AppEntry[] = [
     headline: ['めくって選ぶ、', 'ミニゲーム集。'],
     description: 'ブロック落としもナンプレも、これ1本に。カードをめくって、今の気分で選べます。',
     contents: ['ブロック落とし', 'カラーチェイン', 'とりジャンプ', 'ブロック崩し', 'ナンプレ', 'スネーク', 'マインスイーパー', 'メモリーカード', '2048', '15パズル'],
+    storeUrl: 'https://apps.apple.com/jp/app/id6742830554',
     colors: { background: '#d8f26b', text: '#16201d' },
   },
 ]
