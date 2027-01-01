@@ -4,7 +4,7 @@ export const cookory: PrivacyPolicy = {
   appId: 'cookory',
   slug: 'cookory',
   lead: 'iPhone アプリ「Cookory」での、情報の扱いを説明します。バージョン 1.0.2 以降が対象です。広告は 1.1.0 から入ります。1.0.2 と 1.0.3 には広告がなく、アプリが外部と通信することもありません。ほかにも、1.0.3 と 1.1.0 で変わるところには、版の番号を書いています。',
-  effectiveDate: '2026年12月27日',
+  effectiveDate: '2027年1月1日',
   sections: [
     {
       heading: 'アプリに入力した記録',
@@ -40,7 +40,7 @@ export const cookory: PrivacyPolicy = {
     {
       heading: '広告が始まる時期と、選べること（1.1.0 から）',
       paragraphs: [
-        '最初の料理を記録するまで、広告は表示しません。そのあと、必要な地域では同意を、続けてトラッキングの許可を確認してから、広告を始めます。同意しなかった場合、トラッキングの許可は確認しません。なお、広告を始める前でも、アプリの「設定」を開くと、同意の確認が必要な地域かどうかを調べるために Google と通信します。',
+        'はじめてアプリを開いたときから、料理の記録がなくても広告を表示します。広告を始める前に、必要な地域では同意を、続けてトラッキングの許可を確認します。同意しなかった場合、トラッキングの許可は確認しません。なお、広告を始める前でも、同意の確認が必要な地域かどうかを調べるために、Google と通信します。',
         'どちらを断っても、アプリのすべての機能を使えます。その場合も、広告が表示され、IP アドレスなど一部の情報が使われることがあります。',
       ],
       items: [
@@ -99,7 +99,7 @@ export const cookory: PrivacyPolicy = {
   english: {
     appName: 'Cookory',
     lead: 'This policy explains how information is handled in Cookory, an iPhone app. It covers version 1.0.2 and later. Ads start with version 1.1.0. Versions 1.0.2 and 1.0.3 have no ads and do not communicate with any outside service. Where anything else changes in version 1.0.3 or 1.1.0, the version number is noted.',
-    effectiveDate: 'December 27, 2026',
+    effectiveDate: 'January 1, 2027',
     sections: [
       {
         heading: 'Records you enter in the app',
@@ -135,7 +135,7 @@ export const cookory: PrivacyPolicy = {
       {
         heading: 'When ads start and your choices (from version 1.1.0)',
         paragraphs: [
-          'No ads are shown until you record your first dish. The app then asks for your consent where it is required, followed by permission to track, before ads start. If you do not consent, it does not ask for permission to track. Even before ads start, opening Settings in the app makes it contact Google to check whether you are in a region where consent is required.',
+          'Ads are shown from the first time you open the app, even before you record a dish. Before ads start, the app asks for your consent where it is required, followed by permission to track. If you do not consent, it does not ask for permission to track. Even before ads start, the app contacts Google to check whether you are in a region where consent is required.',
           'You can use every feature of the app even if you decline one or both. Ads may still be shown in that case, and some information, such as your IP address, may be used.',
         ],
         items: [
